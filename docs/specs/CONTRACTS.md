@@ -303,3 +303,51 @@ Export for Overleaf (PDF + LaTeX)… (shows the snippet, says it is on the clipb
 Layout: every template; Add panel; Remove selected panel. A toolbar with the most used actions (icons from QStyle standard icons ok).
 Page settings bar (top or left dock): page preset combo (+ "Custom"), width, height, gap (mm spin boxes), font preset, font size,
 label format, label bold, label size. Closing with unsaved changes asks Save / Don't Save / Cancel.
+
+===================================================================================================
+## v0.2 additions (2026-12-12)
+
+Core (done by Claude, tested in tests/test_v2_core.py):
+- `figstudio/shapes.py`: `SHAPE_KINDS = ("rect","ellipse","line","arrow","text")`, dataclass `Shape(kind, x, y, w, h, stroke="#000000"|None,
+  fill=None|"#RRGGBB", line_width_pt=1.0, dash=False, text="", font_size_pt=8.0, bold=False, text_color="#000000", id=auto)`,
+  `to_dict()/from_dict()`. mm, top-left origin. line/arrow run from (x, y) to (x+w, y+h) (w/h may be negative); others: (x,y) top-left, w,h size.
+  Text boxes: text drawn top-left with 0.8 mm padding, explicit line breaks only (no wrapping), outline/fill drawn only if stroke/fill set.
+  Arrow: head at the (x+w, y+h) end.
+- `project.Panel.fit` ("contain" | "stretch" | "cover"), `project.Panel.crop` (left, top, right, bottom fractions, each >= 0, l+r <= 0.95, t+b <= 0.95),
+  `project.Project.shapes: list[Shape]` (drawing order = list order; later = on top). All saved/loaded.
+- `compose.Placement(rect, path, label, fit="contain", crop=(0,0,0,0))`; `compose.compose_pdf(..., shapes=None)`: panels, then shapes, then labels.
+  "cover" = fill the slot keeping proportions, centred, cutting off the overflow. Crop applies before fitting. Images: crop in pixels. PDFs: clipped, stay vector.
+- `compose.export_pptx(pdf, pptx_path, dpi=600) -> int` adds the figure as the last slide (new 16:9 file if missing), real size or shrunk to 95 % of the slide,
+  centred, on the "Blank" layout. Raises RuntimeError when the file is open in PowerPoint (~$ lock file) or cannot be written; ValueError if not a .pptx.
+
+GUI (Codex job, tests/test_gui_v2.py):
+MainWindow new public methods (each marks the project modified, refreshes canvas + inspector, and re-renders nothing unless needed):
+- `set_panel_fit(panel_id, fit)`, `set_panel_crop(panel_id, crop)` (validated; ValueError on bad values).
+- `add_shape(shape: Shape) -> str` (appends, selects it, returns id), `update_shape(shape_id, **changes)`, `remove_shape(shape_id)`,
+  `select_shape(shape_id | None)`, `selected_shape: str | None`, `move_shape_order(shape_id, +1 | -1)` (forward / backward).
+- `export(...)` and `export_for_overleaf(...)` now pass fit/crop and `shapes=project.shapes` to compose.
+- `export_pptx(path) -> int`: compose the PDF (temp), compose.export_pptx; returns the slide number.
+  Menu File: "Export to PowerPoint slide…" (choose an existing .pptx or type a new name; do not ask "replace?" for an existing file,
+  because it is appended to); afterwards a message "Added as slide N of <file>." Errors shown in plain language.
+PageCanvas:
+- Preview of image panels honours fit and crop exactly as the export does (contain / stretch / cover, cropped part only).
+- Shapes are drawn above panels (and below labels) with the same look as the export (pt -> mm for line widths and font sizes; text font = project font preset family).
+- Drawing tools: a small tool strip (toolbar or floating on the canvas): Select (V), Box (R), Ellipse (E), Line (L), Arrow (A), Text (T).
+  With a drawing tool, press-drag on the page creates the shape (Shift: square / circle / 45° lines); a click without drag on Text creates a 40 x 8 mm box and starts editing.
+  After creating, the tool returns to Select. Text tool default: no outline, no fill, 8 pt, the text "Text".
+- Select tool: clicking a shape selects it (shapes take priority over panels); drag moves it; handles resize it (8 handles for boxes/ellipses/text,
+  2 end handles for lines/arrows); Delete/Backspace removes the selected shape; double-click a text box edits its text in place (or focuses the inspector's text field).
+  Arrow keys nudge 0.5 mm (Shift: 5 mm). Shapes must not start panel drag-and-drop.
+- Crop mode for an image panel: `start_crop(panel_id)`: the whole source image is shown in the panel's slot (contain) with the cropped-away parts dimmed and a
+  crop rectangle with edge and corner handles; dragging updates the crop; Enter or a "Done" button finishes (`finish_crop()`), Esc cancels (`cancel_crop()`).
+- Public methods for tests (and used by the mouse code): `shape_at(x_mm, y_mm) -> str | None`,
+  `create_shape_by_drag(kind, x0, y0, x1, y1, constrain=False) -> str`, `move_shape_by(shape_id, dx_mm, dy_mm)`,
+  `drag_shape_handle(shape_id, handle, x_mm, y_mm)` with handle in {"tl","t","tr","r","br","b","bl","l"} (boxes) or {"p1","p2"} (lines/arrows),
+  `start_crop(panel_id)`, `drag_crop_edge(edge, x_mm, y_mm)` with edge in {"l","t","r","b"} given as a page position inside the panel's slot,
+  `finish_crop()`, `cancel_crop()`, `crop_active: bool`.
+PanelInspector:
+- Image page: "Fit" combo with "Keep proportions" (contain), "Stretch to fill" (stretch), "Fill and crop" (cover); a "Crop…" button (enters crop mode)
+  and "Reset crop". A small hint: "Stretching changes the proportions; some journals do not allow this for micrographs."
+- Shape page (shown when a shape is selected): kind title; Outline colour (colour button + "None"), Fill colour (colour button + "None"), Line width (pt),
+  Dashed; for text boxes: multi-line text, font size, bold, text colour; buttons Bring forward / Send backward / Delete. Colour pickers: QColorDialog
+  (skip when FIGSTUDIO_NO_PROMPTS=1).
