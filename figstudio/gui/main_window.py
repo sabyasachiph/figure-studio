@@ -11,14 +11,15 @@ from PySide6.QtCore import QSignalBlocker, Qt, QTimer
 from PySide6.QtGui import QAction, QIcon, QKeySequence
 from PySide6.QtWidgets import (
     QAbstractSpinBox, QApplication, QDialog, QDialogButtonBox, QFrame, QInputDialog, QLineEdit,
-    QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QVBoxLayout, QWidget,
+    QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QTabWidget, QVBoxLayout, QWidget,
 )
 
-from figstudio import compose, layout, project, render, styles
+from figstudio import compose, icons, layout, project, render, styles
 from figstudio.shapes import Shape
 from . import workers
 from .canvas import PageCanvas, valid_size
 from .controls import button, DrawingBar, label, PageBar, row, THEME, template_icon, tool_icon
+from .icon_library import IconLibrary
 from .inspector import PanelInspector
 from .settings import ICON, Settings, no_prompts, session_folder
 
@@ -39,6 +40,8 @@ class MainWindow(QMainWindow):
         self.project = project.Project()
         self.selected: str | None = None
         self.selected_shape: str | None = None
+        self._copied_shape: Shape | None = None
+        QApplication.clipboard().dataChanged.connect(self._clear_copy)
         self.data_files: list[str] = []
         self.previews: dict[str, Path] = {}
         self.results: dict[str, render.RenderResult] = {}
@@ -74,18 +77,22 @@ class MainWindow(QMainWindow):
         self.page_bar = PageBar(self)
         stack.addWidget(self.page_bar)
         scroll = QScrollArea()
-        scroll.setFixedWidth(360)
         scroll.setFrameShape(QFrame.NoFrame)
         scroll.setWidgetResizable(True)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         scroll.setWidget(self.inspector)
+        self.icon_library = IconLibrary(self)
+        self.sidebar = QTabWidget()
+        self.sidebar.setFixedWidth(360)
+        self.sidebar.addTab(scroll, "Inspector")
+        self.sidebar.addTab(self.icon_library, "Icons")
         workspace = QVBoxLayout()
         workspace.setSpacing(0)
         workspace.addWidget(DrawingBar(self.canvas))
         workspace.addWidget(self.canvas, 1)
         body = row(gap=0)
         body.addLayout(workspace, 1)
-        body.addWidget(scroll)
+        body.addWidget(self.sidebar)
         stack.addLayout(body, 1)
         self.summary = label("", "muted")
         self.statusBar().setSizeGripEnabled(False)
@@ -94,13 +101,20 @@ class MainWindow(QMainWindow):
         self.statusBar().addWidget(self.guidance)
         self.canvas.mode_changed.connect(self._guidance)
 
+    def toggle_icons(self) -> None:
+        self.sidebar.setCurrentIndex(0 if self.sidebar.currentWidget() is self.icon_library else 1)
+        self.canvas.setFocus()
+
     def _guidance(self) -> None:
+        self.sidebar.setTabEnabled(1, not self.canvas.crop_active)
         if self.canvas.crop_active:
             text = "Drag the handles to crop. Press Enter to finish or Esc to cancel."
         elif self.canvas.tool == "text":
             text = "Click to add text, or drag to draw a text box."
         elif self.canvas.tool != "select":
             text = "Drag on the page to draw. Hold Shift for a square, circle or 45° angles."
+        elif self.selected_shape and self.shape(self.selected_shape).kind == "icon":
+            text = "Drag a corner to resize or the round handle to rotate. Hold Shift to rotate in 15° steps."
         elif self.selected_shape:
             text = "Drag to move or resize. Use arrow keys to nudge. Hold Shift for larger steps."
         else:
@@ -154,8 +168,8 @@ class MainWindow(QMainWindow):
         for text, method, key in [("Undo", "undo", "Z"), ("Redo", "redo", "Shift+Z"),
                                   ("Cut", "cut", "X"), ("Copy", "copy", "C"),
                                   ("Paste", "paste", "V"), ("Select All", "selectAll", "A")]:
-            action(edit, text, lambda m=method: getattr(QApplication.focusWidget(), m, lambda: None)(),
-                   "Ctrl+" + key)
+            action(edit, text, partial(self._edit, method), "Ctrl+" + key)
+        self.duplicate_action = action(edit, "Duplicate shape", self._duplicate_selected, "Ctrl+D")
         self.layouts = self.menuBar().addMenu("Layout")
         self.templates_menu = QMenu(self)
         for name in layout.TEMPLATES:
@@ -395,6 +409,9 @@ class MainWindow(QMainWindow):
         if self.canvas.crop_active and panel_id != self.canvas.crop_panel:
             self.canvas.cancel_crop()
         self.selected_shape = shape_id
+        self.duplicate_action.setEnabled(bool(shape_id))
+        if panel_id or shape_id:
+            self.sidebar.setCurrentIndex(0)
         self.selected = self.canvas.selected = panel_id
         self.remove_button.setEnabled(bool(panel_id))
         self.remove_action.setEnabled(bool(panel_id))
@@ -419,6 +436,38 @@ class MainWindow(QMainWindow):
         self._mark()
         self.select_shape(shape.id)
         return shape.id
+
+    def add_icon(self, icon_id: str, center_mm: tuple[float, float] | None = None) -> str:
+        info = icons.get(icon_id)
+        cx, cy = center_mm or (self.project.width_mm / 2, self.project.height_mm / 2)
+        w, h = info.width_mm, info.width_mm * info.aspect
+        self.canvas.set_tool("select")
+        return self.add_shape(Shape("icon", cx - w / 2, cy - h / 2, w, h, icon=icon_id))
+
+    def _add_copy(self, shape: Shape) -> str:
+        self.canvas.set_tool("select")
+        return self.add_shape(replace(shape, id="", x=shape.x + 3, y=shape.y + 3))
+
+    def duplicate_shape(self, shape_id: str) -> str:
+        return self._add_copy(self.shape(shape_id))
+
+    def _duplicate_selected(self) -> None:
+        if self.selected_shape:
+            self.duplicate_shape(self.selected_shape)
+
+    def _clear_copy(self) -> None:
+        self._copied_shape = None
+
+    def _edit(self, method: str) -> None:
+        widget = self.focusWidget()
+        if isinstance(widget, QAbstractSpinBox):
+            widget = widget.lineEdit()
+        if hasattr(widget, method):
+            getattr(widget, method)()
+        elif method == "copy" and self.selected_shape:
+            self._copied_shape = replace(self.shape(self.selected_shape))
+        elif method == "paste" and self._copied_shape and not self.canvas.crop_active:
+            self._add_copy(self._copied_shape)
 
     def _shape_changed(self) -> None:
         # A drag can deliver many updates per second. Panel geometry stays fixed.

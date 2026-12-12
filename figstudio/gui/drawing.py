@@ -3,16 +3,17 @@ from functools import lru_cache
 from math import atan2, copysign, cos, hypot, pi, sin
 from pathlib import Path
 
+import numpy as np
 from matplotlib.font_manager import FontProperties, findfont
 from matplotlib.ft2font import FT2Font
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import (
-    QColor, QFont, QFontDatabase, QFontMetricsF, QPainter, QPen, QPixmap, QPolygonF,
+    QColor, QFont, QFontDatabase, QFontMetricsF, QPainter, QPainterPath, QPen, QPixmap, QPolygonF, QTransform,
 )
 
-from figstudio import compose, layout, project, styles
+from figstudio import compose, icons, layout, project, styles
 from figstudio.compose import PT_PER_MM
-from figstudio.shapes import Shape
+from figstudio.shapes import LINE_KINDS, Shape
 
 
 def contained(slot: QRectF, w: float, h: float) -> QRectF:
@@ -57,12 +58,16 @@ def paint_image(p: QPainter, slot: QRectF, pic: QPixmap, area: QRectF,
 
 def from_drag(kind: str, x: float, y: float, end_x: float, end_y: float, constrain: bool) -> Shape:
     dx, dy = end_x - x, end_y - y
-    if kind in ("line", "arrow"):
+    if kind in LINE_KINDS:
         if constrain:
             step = pi / 4
             angle = round(atan2(dy, dx) / step) * step
             length = hypot(dx, dy)
             dx, dy = length * cos(angle), length * sin(angle)
+        if kind == "beam":
+            return Shape(kind, x, y, dx, dy, fill="#e8382f", stroke=None, opacity=0.45)
+        if kind == "wave":
+            return Shape(kind, x, y, dx, dy, stroke="#2ca02c")
         return Shape(kind, x, y, dx, dy)
     if kind == "text" and dx == dy == 0:
         dx, dy = 40, 8
@@ -76,41 +81,81 @@ def from_drag(kind: str, x: float, y: float, end_x: float, end_y: float, constra
     return shape
 
 
-def handles(rect: QRectF, line: bool = False) -> dict[str, QPointF]:
+def rotation_about(centre: QPointF, angle: float) -> QTransform:
+    transform = QTransform()
+    transform.translate(centre.x(), centre.y())
+    transform.rotate(angle)
+    transform.translate(-centre.x(), -centre.y())
+    return transform
+
+
+def handles(rect: QRectF, line: bool = False, rotation: float | None = None) -> dict[str, QPointF]:
     if line:
         return {"p1": rect.topLeft(), "p2": rect.bottomRight()}
     x, y = rect.center().toTuple()
-    return {"tl": rect.topLeft(), "tr": rect.topRight(), "bl": rect.bottomLeft(),
-            "br": rect.bottomRight(), "l": QPointF(rect.left(), y), "r": QPointF(rect.right(), y),
-            "t": QPointF(x, rect.top()), "b": QPointF(x, rect.bottom())}
+    points = {"tl": rect.topLeft(), "tr": rect.topRight(), "bl": rect.bottomLeft(),
+              "br": rect.bottomRight(), "l": QPointF(rect.left(), y), "r": QPointF(rect.right(), y),
+              "t": QPointF(x, rect.top()), "b": QPointF(x, rect.bottom())}
+    if rotation is not None:
+        points["rot"] = points["t"] - QPointF(0, 6)
+        transform = rotation_about(rect.center(), rotation)
+        return {key: transform.map(pt) for key, pt in points.items()}
+    return points
 
 
 def resized(shape: Shape, handle: str, x: float, y: float) -> QRectF:
     rect = QRectF(shape.x, shape.y, shape.w, shape.h)
-    if handle not in handles(rect, shape.kind in ("line", "arrow")):
+    if handle not in handles(rect, shape.kind in LINE_KINDS):
         raise ValueError("Choose a handle on this shape.")
     if handle == "p1":
         rect.setTopLeft(QPointF(x, y))
     elif handle == "p2":
         rect.setBottomRight(QPointF(x, y))
     else:
+        icon = shape.kind == "icon"
+        minimum = 1.0 if icon else 0.5
+        centre = rect.center()
+        if icon:
+            # Resize in the original axes, then rotate the new centre back to the page.
+            x, y = rotation_about(centre, -shape.rotation).map(QPointF(x, y)).toTuple()
+            if len(handle) == 2 and shape.w > 0 and shape.h > 0:
+                w = rect.right() - x if "l" in handle else x - rect.left()
+                h = rect.bottom() - y if "t" in handle else y - rect.top()
+                scale = max(w / shape.w, h / shape.h, minimum / min(shape.w, shape.h))
+                x = rect.right() - shape.w * scale if "l" in handle else rect.left() + shape.w * scale
+                y = rect.bottom() - shape.h * scale if "t" in handle else rect.top() + shape.h * scale
         if "l" in handle:
-            rect.setLeft(min(x, rect.right() - 0.5))
+            rect.setLeft(min(x, rect.right() - minimum))
         if "r" in handle:
-            rect.setRight(max(x, rect.left() + 0.5))
+            rect.setRight(max(x, rect.left() + minimum))
         if "t" in handle:
-            rect.setTop(min(y, rect.bottom() - 0.5))
+            rect.setTop(min(y, rect.bottom() - minimum))
         if "b" in handle:
-            rect.setBottom(max(y, rect.top() + 0.5))
+            rect.setBottom(max(y, rect.top() + minimum))
+        if icon:
+            rect.moveCenter(rotation_about(centre, shape.rotation).map(rect.center()))
     return rect
 
 
 def hit(shape: Shape, x: float, y: float, tolerance: float) -> bool:
     dx, dy, w, h = x - shape.x, y - shape.y, shape.w, shape.h
     pad = tolerance + (shape.line_width_pt / (2 * PT_PER_MM) if shape.stroke else 0)
-    if shape.kind in ("line", "arrow"):
-        t = (dx * w + dy * h) / (w*w + h*h) if w or h else 0
-        t = min(1, max(0, t))
+    if shape.kind == "icon":
+        rect = QRectF(shape.x, shape.y, w, h)
+        return rect.contains(rotation_about(rect.center(), -shape.rotation).map(QPointF(x, y)))
+    if shape.kind in LINE_KINDS:
+        length = hypot(w, h)
+        if not length:
+            return hypot(dx, dy) <= pad
+        along = (dx * w + dy * h) / length
+        t = min(1, max(0, along / length))
+        if shape.kind == "beam":
+            # A wide beam has flat ends, even when it narrows to a point.
+            if not -pad <= along <= length + pad:
+                return False
+            pad += ((1 - t) * shape.beam_start_mm + t * shape.beam_end_mm) / 2
+        elif shape.kind == "wave":
+            pad += shape.wave_amp_mm
         return hypot(dx - t * w, dy - t * h) <= pad
     if shape.kind == "ellipse":
         return hypot((dx - w/2) / (abs(w)/2 + pad), (dy - h/2) / (abs(h)/2 + pad)) <= 1
@@ -158,10 +203,92 @@ def paint_text(p: QPainter, x: float, y: float, text: str, preset: str, size: fl
     p.restore()
 
 
+_CAPS = {"butt": Qt.FlatCap, "round": Qt.RoundCap, "square": Qt.SquareCap}
+_JOINS = {"miter": Qt.MiterJoin, "round": Qt.RoundJoin, "bevel": Qt.BevelJoin}
+
+
+def _colour(value: str, alpha: float) -> QColor:
+    colour = QColor(value)
+    colour.setAlphaF(alpha)
+    return colour
+
+
+def _icon_path(codes: np.ndarray, points: np.ndarray) -> QPainterPath:
+    path = QPainterPath()
+    path.setFillRule(Qt.WindingFill)
+    # Each control point and endpoint of a Bézier has its own copy of the code.
+    vertices = iter(zip(codes, points))
+    for code, point in vertices:
+        if code == icons.MOVETO:
+            path.moveTo(*point)
+        elif code == icons.LINETO:
+            path.lineTo(*point)
+        elif code == icons.CURVE3:
+            path.quadTo(*point, *next(vertices)[1])
+        elif code == icons.CURVE4:
+            path.cubicTo(*point, *next(vertices)[1], *next(vertices)[1])
+        elif code == icons.CLOSEPOLY:
+            path.closeSubpath()
+    return path
+
+
+def _paint_icon(p: QPainter, s: Shape) -> None:
+    try:
+        parts = icons.page_paths(s)
+    except KeyError:
+        corners = icons.transform(s) @ [[0, 100, 100, 0], [0, 0, 100, 100], [1, 1, 1, 1]]
+        pen = QPen(QColor("#999999"), 0.8 / PT_PER_MM, Qt.SolidLine, Qt.FlatCap, Qt.MiterJoin)
+        pen.setDashPattern([3.7, 1.6])
+        p.setPen(pen)
+        p.setBrush(Qt.NoBrush)
+        p.drawPolygon(QPolygonF([QPointF(*pt) for pt in corners[:2].T]))
+        return
+    scale = icons.stroke_scale(s)
+    for prim, points in parts:
+        path = _icon_path(prim.codes, points)
+        if prim.fill:
+            p.fillPath(path, _colour(prim.fill, prim.fill_alpha * s.opacity))
+        if prim.stroke and prim.stroke_width > 0:
+            colour = _colour(prim.stroke, prim.stroke_alpha * s.opacity)
+            p.strokePath(path, QPen(colour, prim.stroke_width * scale, Qt.SolidLine,
+                                    _CAPS[prim.cap], _JOINS[prim.join]))
+
+
+def _paint_line(p: QPainter, s: Shape, pen: QPen) -> None:
+    if s.kind == "beam":
+        if s.fill:
+            p.setBrush(_colour(s.fill, s.opacity))
+        p.drawPolygon(QPolygonF([QPointF(*pt) for pt in icons.beam_polygon(s)]))
+        return
+    length = hypot(s.w, s.h)
+    if not s.stroke or not length:
+        return
+    start = QPointF(s.x, s.y)
+    end = start + QPointF(s.w, s.h)
+    if s.kind == "wave":
+        points = icons.wave_points(s)
+        p.drawPolyline(QPolygonF([QPointF(*pt) for pt in points[:-1]]))
+        start = QPointF(*points[-2])
+        pen.setStyle(Qt.SolidLine)
+    if s.kind in ("arrow", "wave"):
+        # Matplotlib's filled -|> head is inset to allow for the tip's stroke.
+        unit = QPointF(s.w, s.h) / length
+        depth = icons.wave_head_mm(s)
+        end -= unit * (pen.widthF() * 5**0.5 / 2)
+        base = end - unit * depth
+        wing = QPointF(-unit.y(), unit.x()) * (depth / 2)
+        p.setBrush(QColor(s.stroke))
+        pen.setCapStyle(Qt.RoundCap)
+        p.setPen(pen)
+        p.drawPolygon(QPolygonF([base + wing, end, base - wing]))
+    p.drawLine(start, end)
+
+
 def paint_shape(p: QPainter, s: Shape, preset: str) -> None:
     p.save()
     width = s.line_width_pt / PT_PER_MM
-    pen = QPen(QColor(s.stroke or "transparent"), width, Qt.SolidLine, Qt.FlatCap, Qt.MiterJoin)
+    join = Qt.RoundJoin if s.kind in LINE_KINDS else Qt.MiterJoin
+    pen = QPen(QColor(s.stroke or "transparent"), width, Qt.SolidLine, Qt.FlatCap, join)
     if s.dash:
         pen.setDashPattern([3.7, 1.6])
     p.setPen(pen if s.stroke and width else Qt.NoPen)
@@ -169,21 +296,10 @@ def paint_shape(p: QPainter, s: Shape, preset: str) -> None:
     rect = QRectF(s.x, s.y, s.w, s.h)
     if s.kind == "ellipse":
         p.drawEllipse(rect)
-    elif s.kind in ("line", "arrow"):
-        start, end = rect.topLeft(), rect.bottomRight()
-        length = hypot(s.w, s.h)
-        if s.kind == "arrow" and s.stroke and length:
-            # Matplotlib's filled -|> head is 0.4 × mutation scale long and wide.
-            unit = (end - start) / length
-            depth = 0.4 * (6 + 3 * s.line_width_pt) / PT_PER_MM
-            end -= unit * (width * 5**0.5 / 2)
-            base = end - unit * depth
-            wing = QPointF(-unit.y(), unit.x()) * (depth / 2)
-            p.setBrush(QColor(s.stroke))
-            pen.setJoinStyle(Qt.RoundJoin)
-            p.setPen(pen)
-            p.drawPolygon(QPolygonF([base + wing, end, base - wing]))
-        p.drawLine(start, end)
+    elif s.kind == "icon":
+        _paint_icon(p, s)
+    elif s.kind in LINE_KINDS:
+        _paint_line(p, s, pen)
     else:
         p.drawRect(rect)
         if s.kind == "text" and s.text:

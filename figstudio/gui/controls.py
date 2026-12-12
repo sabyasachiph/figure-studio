@@ -3,7 +3,7 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QPointF, QRectF, QSignalBlocker, Qt
-from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap, QPolygonF
+from PySide6.QtGui import QColor, QIcon, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDoubleSpinBox, QFrame, QHBoxLayout, QVBoxLayout, QWidget, QLabel, QPushButton,
 )
@@ -16,13 +16,18 @@ if TYPE_CHECKING:
     from .main_window import MainWindow
 
 TOOLS = {"select": ("Select", "V"), "rect": ("Box", "R"), "ellipse": ("Ellipse", "E"),
-         "line": ("Line", "L"), "arrow": ("Arrow", "A"), "text": ("Text", "T")}
+         "line": ("Line", "L"), "arrow": ("Arrow", "A"), "text": ("Text", "T"),
+         "beam": ("Beam", "B"), "wave": ("Photon", "W")}
 
 THEME = """
 QMainWindow, QDialog, #inspector, #tools, QScrollArea { background: white; }
 QWidget { color: #23344A; font-size: 13px; selection-color: white; selection-background-color: #2B6CB0; }
 QLabel, QCheckBox { background: transparent; }
 #tools { border-bottom: 1px solid #E1E5EB; }
+QTabWidget::pane { border: none; background: white; }
+QTabBar::tab { background: white; padding: 10px 20px; border-bottom: 2px solid #E1E5EB; }
+QTabBar::tab:selected { color: #1D568F; border-color: #2B6CB0; font-weight: 600; }
+QListWidget#icons::item:hover { background: #EAF2FB; border-radius: 6px; }
 #pageBar { background: #F7F9FC; border-bottom: 1px solid #D7DEE7; }
 #rule { background: #DFE5ED; }
 #heading { font-size: 18px; font-weight: 600; }
@@ -195,6 +200,20 @@ def tool_icon(name: str) -> QIcon:
             painter.drawLine(9, 3, 9, 15)
             painter.drawLine(6, 15, 12, 15)
             painter.drawLine(16, 16, 16, 12)
+        elif name == "beam":
+            painter.drawPolygon(QPolygonF([QPointF(2, 8), QPointF(16, 3), QPointF(16, 15), QPointF(2, 10)]))
+        elif name == "wave":
+            wave = QPainterPath(QPointF(1, 9))
+            wave.cubicTo(3, -3, 5, 21, 7, 9)
+            wave.cubicTo(9, -3, 11, 21, 13, 9)
+            wave.lineTo(17, 9)
+            painter.drawPath(wave)
+            painter.drawLine(14, 6, 17, 9)
+            painter.drawLine(14, 12, 17, 9)
+        elif name == "icons":
+            for x in (2, 10):
+                for y in (2, 10):
+                    painter.drawRoundedRect(QRectF(x, y, 6, 6), 1, 1)
         else:
             painter.drawLine(3, 9, 15, 9)
             if name == "add":
@@ -217,6 +236,11 @@ class DrawingBar(QFrame):
             btn.setToolTip(f"{name} ({shortcut})")
             buttons[kind] = btn
             line.addWidget(btn)
+        library = button("Icons", canvas.host.toggle_icons, "flat")
+        library.setIcon(tool_icon("icons"))
+        library.setCheckable(True)
+        library.setToolTip("Show or hide icons (I)")
+        line.addWidget(library)
         hint = label("Drag the handles to keep part of the image.", "strong")
         cancel = button("Cancel", canvas.cancel_crop)
         done = button("Done", canvas.finish_crop, "primary")
@@ -226,6 +250,8 @@ class DrawingBar(QFrame):
         line.addWidget(done)
 
         def sync():
+            library.setVisible(not canvas.crop_active)
+            library.setChecked(canvas.host.sidebar.currentWidget() is canvas.host.icon_library)
             for kind, btn in buttons.items():
                 btn.setVisible(not canvas.crop_active)
                 btn.setChecked(canvas.tool == kind)
@@ -233,6 +259,7 @@ class DrawingBar(QFrame):
                 widget.setVisible(canvas.crop_active)
 
         canvas.mode_changed.connect(sync)
+        canvas.host.sidebar.currentChanged.connect(sync)
         sync()
 
 

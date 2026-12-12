@@ -284,7 +284,10 @@ class PanelInspector(QWidget):
         self.shape.setVisible(bool(w.selected_shape))
         if w.selected_shape:
             s = w.shape(w.selected_shape)
-            self.title.setText("Text box" if s.kind == "text" else TOOLS[s.kind][0])
+            if s.kind in ("text", "icon"):
+                self.title.setText("Text box" if s.kind == "text" else "Icon")
+            else:
+                self.title.setText(TOOLS[s.kind][0])
             self.size_text.setText(f"{abs(s.w):.1f} × {abs(s.h):.1f} mm")
             self.shape.sync(s)
             return

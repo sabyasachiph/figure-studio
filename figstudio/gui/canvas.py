@@ -1,4 +1,5 @@
 """A millimetre scene with screen-sized controls painted over the page."""
+from math import atan2, degrees
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -6,9 +7,11 @@ from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import QApplication, QGraphicsScene, QGraphicsView
 
-from figstudio import layout, project
+from figstudio import icons, layout, project
+from figstudio.shapes import LINE_KINDS
 from . import drawing
 from .controls import TOOLS
+from .icon_library import ICON_MIME
 
 if TYPE_CHECKING:
     from .main_window import MainWindow
@@ -43,6 +46,7 @@ class PageCanvas(QGraphicsView):
         self.host = host
         self.setScene(QGraphicsScene(self))
         self.setFrameShape(QGraphicsView.NoFrame)
+        self.setAcceptDrops(True)
         self.setMouseTracking(True)
         self.setViewportUpdateMode(QGraphicsView.FullViewportUpdate)
         self.setRenderHints(QPainter.Antialiasing | QPainter.SmoothPixmapTransform)
@@ -155,6 +159,34 @@ class PageCanvas(QGraphicsView):
     def _point(self, event) -> QPointF:
         return self.viewportTransform().inverted()[0].map(event.position())
 
+    def visible_centre(self) -> tuple[float, float]:
+        if self.isVisible():
+            visible = self.mapToScene(self.viewport().rect()).boundingRect().intersected(self._page)
+            if not visible.isEmpty():
+                return visible.center().toTuple()
+        return self._page.center().toTuple()
+
+    def dragEnterEvent(self, event) -> None:
+        if not self.crop_active and event.mimeData().hasFormat(ICON_MIME):
+            event.acceptProposedAction()
+        else:
+            event.ignore()
+
+    def dragMoveEvent(self, event) -> None:
+        if self._page.contains(self._point(event)):
+            event.acceptProposedAction()
+        else:
+            event.ignore()
+
+    def dropEvent(self, event) -> None:
+        pt = self._point(event)
+        icon_id = bytes(event.mimeData().data(ICON_MIME)).decode(errors="replace")
+        if self.crop_active or not self._page.contains(pt) or not any(i.id == icon_id for i in icons.library()):
+            event.ignore()
+            return
+        self.host.add_icon(icon_id, pt.toTuple())
+        event.acceptProposedAction()
+
     def _clear_drag(self) -> None:
         self._source = self._divider = self._drop = None
         self._draft = self._drag_shape = self._handle = None
@@ -200,8 +232,16 @@ class PageCanvas(QGraphicsView):
         s = self.host.shape(shape_id)
         self.host.update_shape(shape_id, x=s.x + dx_mm, y=s.y + dy_mm)
 
-    def drag_shape_handle(self, shape_id: str, handle: str, x_mm: float, y_mm: float) -> None:
-        r = drawing.resized(self.host.shape(shape_id), handle, x_mm, y_mm)
+    def drag_shape_handle(self, shape_id: str, handle: str, x_mm: float, y_mm: float,
+                          constrain: bool = False) -> None:
+        shape = self.host.shape(shape_id)
+        if handle == "rot" and shape.kind == "icon":
+            dx, dy = x_mm - (shape.x + shape.w / 2), y_mm - (shape.y + shape.h / 2)
+            if dx or dy:
+                angle = degrees(atan2(dx, -dy))
+                self.host.update_shape(shape_id, rotation=round(angle / 15) * 15 if constrain else angle)
+            return
+        r = drawing.resized(shape, handle, x_mm, y_mm)
         self.host.update_shape(shape_id, x=r.x(), y=r.y(), w=r.width(), h=r.height())
 
     @property
@@ -261,11 +301,12 @@ class PageCanvas(QGraphicsView):
             self.reset_interaction()
             self.host.inspector.refresh()
 
-    def _selection(self) -> tuple[QRectF, bool]:
+    def _selection(self) -> tuple[QRectF, bool, float | None]:
         if self.crop_active:
-            return self._crop_rect(), False
+            return self._crop_rect(), False, None
         s = self.host.shape(self.host.selected_shape)
-        return QRectF(s.x, s.y, s.w, s.h), s.kind in ("line", "arrow")
+        rotation = s.rotation if s.kind == "icon" else None
+        return QRectF(s.x, s.y, s.w, s.h), s.kind in LINE_KINDS, rotation
 
     def _handle_at(self, pt: QPointF) -> str | None:
         if not self.crop_active and not self.host.selected_shape:
@@ -291,11 +332,13 @@ class PageCanvas(QGraphicsView):
         handle = self._handle_at(pt)
         if self.tool != "select":
             cursor = Qt.CrossCursor
+        elif handle in ("rot", "p1", "p2"):
+            cursor = Qt.CrossCursor
         elif handle:
-            cursor = {"tl": Qt.SizeFDiagCursor, "br": Qt.SizeFDiagCursor,
-                      "bl": Qt.SizeBDiagCursor, "tr": Qt.SizeBDiagCursor,
-                      "t": Qt.SizeVerCursor, "b": Qt.SizeVerCursor,
-                      "l": Qt.SizeHorCursor, "r": Qt.SizeHorCursor}.get(handle, Qt.CrossCursor)
+            directions = (Qt.SizeHorCursor, Qt.SizeFDiagCursor, Qt.SizeVerCursor, Qt.SizeBDiagCursor)
+            index = ("r", "br", "b", "bl", "l", "tl", "t", "tr").index(handle)
+            rotation = self._selection()[2] or 0
+            cursor = directions[(index + round(rotation / 45)) % 4]
         elif self.crop_active:
             cursor = Qt.ArrowCursor
         elif self.shape_at(pt.x(), pt.y()):
@@ -327,6 +370,9 @@ class PageCanvas(QGraphicsView):
                 return True
             return False
         if event.modifiers() in (Qt.NoModifier, Qt.ShiftModifier):
+            if key == Qt.Key_I:
+                self.host.toggle_icons()
+                return True
             for kind, (_, letter) in TOOLS.items():
                 if key == ord(letter):
                     self.set_tool(kind)
@@ -393,7 +439,8 @@ class PageCanvas(QGraphicsView):
         elif self._drag_shape:
             original = self._drag_shape
             if self._handle:
-                self.drag_shape_handle(original.id, self._handle, x, y)
+                self.drag_shape_handle(original.id, self._handle, x, y,
+                                       constrain=bool(event.modifiers() & Qt.ShiftModifier))
             else:
                 delta = pt - self._start
                 current = self.host.shape(original.id)
@@ -503,12 +550,18 @@ class PageCanvas(QGraphicsView):
     def _paint_handles(self, p: QPainter) -> None:
         p.save()
         transform = self.viewportTransform()
-        rect, line = self._selection()
+        rect, line, rotation = self._selection()
         accent = QColor("#236DBA")
         p.setBrush(Qt.NoBrush)
+        points = drawing.handles(rect, line, 0 if rotation is not None else None)
         if not line:
             bounds = transform.mapRect(rect)
-            if not self.crop_active:
+            if rotation is not None:
+                # Rotate the frame in screen space to keep the grips the same size at any zoom.
+                p.setTransform(drawing.rotation_about(bounds.center(), rotation))
+                p.setPen(QPen(accent, 1.5))
+                p.drawLine(transform.map(points["t"]), transform.map(points["rot"]))
+            elif not self.crop_active:
                 # Leave the actual outline visible while its colour or dash changes.
                 s = self.host.shape(self.host.selected_shape)
                 pad = 3 + (s.line_width_pt * transform.m11() / (2 * drawing.PT_PER_MM) if s.stroke else 0)
@@ -519,10 +572,13 @@ class PageCanvas(QGraphicsView):
             p.drawRect(bounds)
         p.setBrush(Qt.white)
         p.setPen(QPen(accent, 1.6))
-        for point in drawing.handles(rect, line).values():
+        for name, point in points.items():
             target = QRectF(0, 0, 9, 9)
             target.moveCenter(transform.map(point))
-            p.drawRoundedRect(target, 2, 2)
+            if name == "rot":
+                p.drawEllipse(target)
+            else:
+                p.drawRoundedRect(target, 2, 2)
         p.restore()
 
     def _paint_panel(self, p: QPainter, r: QRectF, pid: str) -> None:

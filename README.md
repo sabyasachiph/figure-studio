@@ -46,6 +46,15 @@ double-click **Install Figure Studio** (needs internet once, about 500 MB, no ad
 Code panels use your own Python (the main environment on the SSD) when it is there, so your packages work; otherwise the app's
 built-in Python with numpy and matplotlib. Change it in **File > Settings**.
 
+## Icons, light beams and photons
+
+- Open **Icons** (I). Search for a word like *laser* or *objective*, or choose a category. Click an icon to add it in the middle of the visible page, or drag it where you want it.
+- Select the icon to change its colours on the right. **Original** restores a colour. Drag a corner to keep the proportions, or a side to stretch it. Drag the round handle to rotate, holding Shift for 15° steps. You can also type an angle or choose **Flip**.
+- Choose **Beam** (B) or **Photon** (W) and drag from start to end. Hold Shift for 45° steps. Set either beam width to zero to focus the light to a point. For a photon arrow, adjust **Amplitude** for taller waves or **Wavelength** to space them farther apart.
+- Press **⌘D** (Ctrl+D on Windows) to duplicate any selected shape.
+
+All icons are original and free to use in any publication (public domain, CC0). No credit needed.
+
 ## Download
 
 Ready-made apps for Mac (Apple silicon) and Windows are on the
