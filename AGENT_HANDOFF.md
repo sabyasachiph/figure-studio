@@ -46,3 +46,11 @@ Quit the app; delete the rows above except user figures (rm -rf the env, config,
   then fails for data files (expected; app launches fine). (2) PyInstaller's matplotlib runtime hook sets MPLCONFIGDIR to a temp dir:
   __main__ overrides it (render went 7.8 s -> 0.4 s). 106 tests pass. Windows package NOT tested on a real PC; wheels verified to exist (win_amd64, cp313).
   To rebuild: python tools/build_mac.py, then mv dist/mac-exfat/Figure Studio.app to /Volumes/Extreme SSD/Figure Studio/; python tools/make_windows_zip.py.
+- 2026-12-12 v0.3: scientific icon library + light beams + photon (wave) arrows. All icons are ORIGINAL drawings, CC0
+  (figstudio/resources/icons/LICENSE.txt); never add icons copied/traced from anywhere (user requirement: free for any journal).
+  Core (Claude): figstudio/icons.py = own strict-SVG-subset parser (QtSvg is excluded from the packaged app) feeding both matplotlib export and
+  Qt canvas; rules in docs/specs/ICONS.md; contract in CONTRACTS.md v0.3; tools/icon_sheet.py renders review sheets, tools/icon_tones.py.
+  Optics + microscopy icons: Claude (generator scripts were throwaway; the SVGs are the source). Nanoparticle + molecule icons: a Claude helper
+  agent (agy could not be run: its --dangerously-skip-permissions mode was blocked by the session's permission classifier). GUI: Codex
+  (its sandbox cannot write .git: it leaves a working tree + bundle; merge with git diff/apply). Fill rule is nonzero everywhere (holes =
+  reversed inner outline). Repo is public on GitHub (sabyasachiph/figure-studio, MIT); push from the SSD repo works via the Keychain token.
