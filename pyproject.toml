@@ -1,0 +1,10 @@
+[project]
+name = "figstudio"
+version = "0.1.0"
+description = "Figure Studio: compose multi-panel scientific figures"
+requires-python = ">=3.12"
+dependencies = ["PySide6-Essentials", "matplotlib", "numpy", "pypdf", "pypdfium2", "pillow"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider --basetemp=/Volumes/PyEnv/tmp/figstudio-pytest"

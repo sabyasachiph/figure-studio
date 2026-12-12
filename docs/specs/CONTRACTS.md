@@ -1,0 +1,237 @@
+# Figure Studio module contracts (binding for all workers)
+
+Units: millimetres (mm) for all geometry, origin TOP-LEFT of the page, y grows downward.
+Python 3.15, type hints, no new third-party dependencies beyond: PySide6, matplotlib, numpy, pypdf, pypdfium2, pillow.
+`MM_PER_INCH = 25.4`, `PT_PER_MM = 72 / 25.4`.
+
+---------------------------------------------------------------------------------------------------
+## figstudio/styles.py  (no Qt, no matplotlib import at module top-level needed)
+
+```python
+PAGE_PRESETS: dict[str, float]   # name -> width_mm, insertion-ordered exactly:
+  "Thesis (A4 text width, 160 mm)": 160.0
+  "Journal single column (85 mm)": 85.0
+  "Journal 1.5 column (120 mm)": 120.0
+  "Journal double column (180 mm)": 180.0
+
+FONT_PRESETS: tuple[str, ...] = ("Word: Arial", "Word: Times New Roman", "LaTeX: Computer Modern")
+
+def rcparams(font_preset: str, font_size_pt: float) -> dict
+    # matplotlib rcParams dict. Always contains:
+    #  "font.size": font_size_pt, "axes.labelsize": font_size_pt, "axes.titlesize": font_size_pt,
+    #  "xtick.labelsize": font_size_pt - 1, "ytick.labelsize": font_size_pt - 1, "legend.fontsize": font_size_pt - 1,
+    #  "pdf.fonttype": 42, "ps.fonttype": 42, "svg.fonttype": "none",
+    #  "figure.constrained_layout.use": True, "savefig.dpi": 600, "figure.dpi": 100,
+    #  "lines.linewidth": 1.0, "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6
+    # "Word: Arial":  "font.family": "sans-serif", "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"], "mathtext.fontset": "dejavusans"
+    # "Word: Times New Roman": "font.family": "serif", "font.serif": ["Times New Roman", "Times", "STIXGeneral"], "mathtext.fontset": "stix"
+    # "LaTeX: Computer Modern": "font.family": "serif", "font.serif": ["cmr10", "Computer Modern Roman", "DejaVu Serif"],
+    #                           "mathtext.fontset": "cm", "axes.formatter.use_mathtext": True, "axes.unicode_minus": False
+    # Unknown preset -> ValueError.
+
+LABEL_FORMATS: tuple[str, ...] = ("a)", "(a)", "a", "A", "(A)", "A)")
+
+def label_text(index: int, fmt: str) -> str
+    # index 0 -> 'a', 25 -> 'z', 26 -> 'aa', 27 -> 'ab' (spreadsheet-style, lower-case),
+    # upper-case when fmt contains 'A'; wrapped per fmt: "a)" -> "b)", "(a)" -> "(b)", "a" -> "b", "A)" -> "B)".
+    # Unknown fmt or index < 0 -> ValueError.
+
+@dataclass
+class LabelStyle:
+    fmt: str = "a)"
+    bold: bool = True
+    size_pt: float = 10.0
+    offset_mm: tuple[float, float] = (1.0, 1.0)   # from the panel's top-left corner, inward
+    def to_dict(self) -> dict
+    @classmethod
+    def from_dict(cls, d: dict) -> "LabelStyle"    # missing keys -> defaults; offset_mm stored as list in dict
+```
+
+---------------------------------------------------------------------------------------------------
+## figstudio/layout.py  (pure Python, no Qt)
+
+```python
+@dataclass(frozen=True) class Rect: x: float; y: float; w: float; h: float
+@dataclass class Leaf:  panel_id: str
+@dataclass class Split: direction: str; children: list; ratios: list[float]
+    # direction "h": children left->right; "v": children top->bottom. ratios: len == len(children), each > 0, sum == 1 (normalise on creation via make_split)
+Node = Leaf | Split
+
+def make_split(direction: str, children: list, ratios: list[float] | None = None) -> Split
+    # ratios None -> equal; given ratios are normalised to sum 1. direction not in {"h","v"} or len(children) < 2 -> ValueError.
+
+def panel_ids(node: Node | None) -> list[str]           # depth-first, left/top first. None -> []
+
+def compute_rects(node: Node | None, width: float, height: float, gap: float) -> dict[str, Rect]
+    # Space between siblings is exactly `gap`; no gap at the page edge. For a split with n children along
+    # an axis of length L: available = L - gap*(n-1); child i gets available*ratios[i]. None -> {}.
+
+def swap(node, a: str, b: str) -> Node                  # exchange the two leaves' panel_ids. Unknown id -> KeyError. Returns a new tree (input not mutated).
+
+def remove(node, panel_id: str) -> Node | None
+    # Remove a leaf. A split left with one child is replaced by that child; ratios of remaining children renormalised
+    # (removed child's ratio dropped). Removing the last panel -> None. Unknown id -> KeyError. Input not mutated.
+
+def move(node, panel_id: str, target_id: str, side: str) -> Node
+    # side in {"left","right","top","bottom"}. First remove panel_id, then place it next to target_id:
+    #  - wanted direction: "h" for left/right, "v" for top/bottom.
+    #  - If target's parent split has the wanted direction: insert as a sibling before (left/top) or after (right/bottom)
+    #    the target; target's ratio is split in half between target and the panel.
+    #  - Otherwise: replace target leaf with make_split(dir, [panel, target] or [target, panel]) ratios 0.5/0.5.
+    # panel_id == target_id -> return an equal copy. Unknown ids -> KeyError. Bad side -> ValueError. Input not mutated.
+
+def add_panel(node, panel_id: str, width: float, height: float) -> Node
+    # None -> Leaf(panel_id). Otherwise split the leaf with the largest area (in a width x height page, gap 0;
+    # ties -> first in panel_ids order) along its longer side ("h" if w >= h else "v"), new panel after it, 0.5/0.5.
+    # Existing id -> ValueError.
+
+@dataclass(frozen=True) class Divider:
+    path: tuple[int, ...]   # child indexes from the root to the Split ( () = root )
+    index: int              # boundary between children[index] and children[index+1]
+    direction: str          # the split's direction ("h": vertical line you drag left/right)
+    rect: Rect              # the gap area (width=gap for "h", height=gap for "v"), spanning the split's extent
+
+def dividers(node, width: float, height: float, gap: float) -> list[Divider]   # all boundaries, any order
+
+def drag_divider(node, path: tuple[int, ...], index: int, delta_mm: float, width: float, height: float, gap: float, min_mm: float = 5.0) -> Node
+    # Move a boundary by delta_mm (positive = right/down). Only children[index] and children[index+1] change;
+    # their combined ratio stays the same; each ends >= min_mm along the axis (clamped). Input not mutated.
+
+def reading_order(rects: dict[str, Rect], tol: float = 2.0) -> list[str]
+    # Sort by top edge into rows: panels whose y differs by <= tol from the row's first panel's y share a row;
+    # rows top->bottom, inside a row left->right by x.
+
+TEMPLATES: dict[str, Callable[[], Node]]  # names exactly:
+    "1 × 1", "1 × 2", "1 × 3", "2 × 1", "3 × 1", "2 × 2", "2 × 3", "3 × 2",
+    "Big left + 2 right", "Big top + 2 bottom", "Big top + 3 bottom", "2 top + wide bottom"
+    # "R × C" = R rows, C columns. Ids "p1".."pn" in reading order. "Big left + 2 right": h[ p1, v[p2,p3] ] ratios 0.6/0.4.
+    # "Big top + 2 bottom": v[ p1, h[p2,p3] ] ratios 0.6/0.4 ; "Big top + 3 bottom": v[p1, h[p2,p3,p4]] 0.6/0.4 ;
+    # "2 top + wide bottom": v[ h[p1,p2], p3 ] 0.5/0.5. Grids: v[ h[...] per row ] (a single row "1 × C" is just h[...];
+    # single column "R × 1" is just v[...]; "1 × 1" is Leaf("p1")).
+
+def apply_template(name: str, panel_ids_in_order: list[str]) -> tuple[Node, list[str]]
+    # Build the template and map its slots p1..pn to the given ids in order. Extra slots get new ids
+    # "p<k>" not clashing with given ids (k from 1 upward). If more ids than slots, the extras are appended with add_panel
+    # (page assumed 160 x 120). Returns (tree, ids_of_new_empty_slots).
+
+def to_dict(node) -> dict | None ; def from_dict(d) -> Node | None
+    # Leaf -> {"leaf": id}; Split -> {"dir": "h", "children": [...], "ratios": [...]}
+```
+
+---------------------------------------------------------------------------------------------------
+## figstudio/runner.py  (run as a SCRIPT by ANY interpreter that has matplotlib; stdlib + matplotlib ONLY; must not import figstudio)
+
+`python runner.py job.json` ; job.json keys:
+`code` (str), `width_mm`, `height_mm` (float), `rc` (dict of rcParams), `out_pdf`, `out_png` (str paths),
+`preview_dpi` (int, default 150), `workdir` (str or null: chdir there before exec; also inserted at sys.path[0]).
+
+Behaviour: `matplotlib.use("Agg")`; apply rc (ignore keys matplotlib rejects, e.g. unknown font, without failing);
+set `figure.figsize` to the size in inches; `plt.close("all")`; exec code in a fresh namespace
+`{"__name__": "__main__", "FIG_WIDTH_MM": w, "FIG_HEIGHT_MM": h, "FIG_SIZE": (w_in, h_in)}`.
+Then figure = the current figure if any figure exists (`plt.get_fignums()` non-empty -> `plt.gcf()`), else error
+"The code did not create a figure." Force `fig.set_size_inches(w_in, h_in)`, save PDF (`out_pdf`) and PNG at preview_dpi,
+both WITHOUT bbox_inches="tight" (exact size). `plt.show()` in user code must be a no-op (Agg does this).
+Exit 0 on success. On exception: print the traceback to stderr, exit 1. Warnings go to stderr, do not fail.
+
+## figstudio/render.py
+
+```python
+@dataclass class RenderResult: ok: bool; pdf_path: Path | None; png_path: Path | None; log: str; error: str
+def default_python() -> str   # "/Volumes/PyEnv/venv/bin/python" if it exists, else sys.executable
+def render_code_panel(code: str, width_mm: float, height_mm: float, rc: dict, out_dir: Path,
+                      python: str | None = None, workdir: str | None = None, timeout: float = 120.0,
+                      name: str = "panel") -> RenderResult
+    # Writes out_dir/<name>.job.json, runs [python, <path of runner.py>, job.json] with cwd=out_dir,
+    # outputs out_dir/<name>.pdf and out_dir/<name>.png. ok=True only if exit 0 and both files exist.
+    # log = stdout+stderr. error = short user-facing message: the last line of the traceback
+    # (e.g. "NameError: name 'x' is not defined"), "Timed out after N s", or "Python not found: <path>".
+    # Never raises for user-code problems.
+```
+
+## figstudio/compose.py
+
+```python
+@dataclass class Placement:
+    rect: Rect                 # from layout.compute_rects (mm)
+    path: Path                 # a .pdf (first page used) or an image (.png .jpg .jpeg .tif .tiff)
+    label: str | None          # text, e.g. "a)"; None = no label
+
+def compose_pdf(out_pdf: Path, width_mm: float, height_mm: float, placements: list[Placement],
+                label_style: LabelStyle, rc: dict) -> Path
+    # One-page PDF, mediabox exactly width x height (in points, 72/25.4 per mm), white background.
+    # Each source is scaled uniformly to fit INSIDE its rect (contain, never stretched), centred.
+    # PDF sources stay vector (pypdf merge with a transformation). Images are embedded at full resolution
+    # (converted to a 1-page PDF with Pillow; RGBA/LA/P flattened onto white).
+    # Labels: drawn on top as real text using matplotlib with `rc` font settings + label_style (bold,size_pt),
+    # anchored top-left at (rect.x + offset_x, rect.y + offset_y), pdf.fonttype 42, transparent overlay merged last.
+
+def export_raster(pdf: Path, out: Path, dpi: int = 600) -> Path
+    # Render page 1 with pypdfium2; format from out suffix: .png or .tif/.tiff (LZW compression). Save dpi metadata.
+    # White background, RGB. Pixel size = round(width_mm/25.4*dpi) x round(height_mm/25.4*dpi) (±1 px).
+
+def latex_snippet(filename: str, page_preset: str | None) -> str
+    # \begin{figure}[htbp] \centering \includegraphics[width=X]{filename} \caption{Caption.} \label{fig:<stem>} \end{figure}
+    # one element per line, two-space indent inside. X = "\columnwidth" for "Journal single column (85 mm)", else "\textwidth".
+    # <stem> = filename without extension, lower-case, spaces -> "-".
+```
+
+---------------------------------------------------------------------------------------------------
+## figstudio/project.py
+
+```python
+@dataclass class Panel:
+    kind: str = "empty"            # "empty" | "code" | "image"
+    code: str = ""
+    image_name: str | None = None  # file name inside the project's assets
+    label_override: str | None = None
+    hide_label: bool = False
+
+@dataclass class Project:
+    page_preset: str = "Thesis (A4 text width, 160 mm)"
+    width_mm: float = 160.0
+    height_mm: float = 100.0
+    gap_mm: float = 3.0
+    font_preset: str = "Word: Arial"
+    font_size_pt: float = 8.0
+    label_style: LabelStyle = field(default_factory=LabelStyle)
+    python_path: str = ""          # "" = default interpreter
+    data_dir: str = ""             # working folder for code panels ("" = none)
+    layout: Node | None = None
+    panels: dict[str, Panel] = field(default_factory=dict)
+
+def new_project(template: str = "1 × 2") -> Project       # layout from layout.TEMPLATES, an empty Panel per id
+def labels_for(project: Project) -> dict[str, str | None]
+    # Reading order of compute_rects(layout, width, height, gap). Numbering counts only panels with hide_label False;
+    # label_override replaces the generated text (and still consumes a number). hide_label -> None.
+def save_project(project: Project, path: Path, assets_dir: Path) -> None
+    # Zip (deflated): project.json (all fields except panel code; layout via layout.to_dict; label_style via to_dict),
+    # code/<panel_id>.py for code panels, assets/<image_name> for every image panel (read from assets_dir).
+    # Write to a temp file in the same folder then os.replace (atomic).
+def load_project(path: Path, assets_dir: Path) -> Project
+    # Inverse. Extract assets into assets_dir. Unknown/missing keys -> defaults. Bad zip -> ValueError("Not a Figure Studio file").
+```
+
+## figstudio/claude_assist.py
+
+```python
+def find_claude() -> str | None            # shutil.which("claude") or ~/.local/bin/claude if it exists, else None
+def data_preview(path: str, max_lines: int = 8) -> str
+    # .csv/.txt/.dat/.tsv: "File: <name>\n" + first max_lines lines (each truncated to 200 chars);
+    # .npy: "File: <name>\nnumpy array shape (..), dtype ..." (np.load mmap_mode="r");
+    # anything else: "File: <name> (binary, <size> bytes)". Missing file -> "File not found: <path>".
+def build_prompt(request: str, current_code: str, width_mm: float, height_mm: float, font_preset: str,
+                 data_files: list[str], error: str | None = None, preview_png: str | None = None) -> str
+    # Must state: write matplotlib Python code for ONE scientific figure panel; the figure size is already set
+    # (FIG_SIZE inches / FIG_WIDTH_MM x FIG_HEIGHT_MM mm, give the numbers) and fonts are set by the app,
+    # so do not set figsize, font family or font sizes, do not call savefig or show; no panel letter label;
+    # use the absolute data file paths given; reply with exactly one ```python code block and nothing else.
+    # Include the user's request, the current code (if non-empty) to modify, the data previews for each file,
+    # the error (if given) to fix, and if preview_png is given: "The current render is at <path>; read it to check the result."
+def extract_code(text: str) -> str
+    # Content of the first ```python (or ```py, or bare ```) fenced block, stripped; if no fence, the stripped text.
+def ask_claude(prompt: str, claude: str | None = None, timeout: float = 300.0, cwd: str | None = None) -> str
+    # Run [claude, "-p", prompt, "--output-format", "text", "--tools", "Read", "--no-session-persistence"]
+    # Return extract_code(stdout). Raise RuntimeError with a plain message on: claude not found
+    # ("Claude Code was not found. Is it installed?"), timeout ("Claude did not answer within N s."),
+    # non-zero exit ("Claude Code failed: <last stderr line>").
+```
