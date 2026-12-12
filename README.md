@@ -45,3 +45,13 @@ double-click **Install Figure Studio** (needs internet once, about 500 MB, no ad
 
 Code panels use your own Python (the main environment on the SSD) when it is there, so your packages work; otherwise the app's
 built-in Python with numpy and matplotlib. Change it in **File > Settings**.
+
+## Download
+
+Ready-made apps for Mac (Apple silicon) and Windows are on the
+[Releases page](https://github.com/sabyasachiph/figure-studio/releases).
+The Mac app is not signed by a registered Apple developer: the first time, right-click it, choose **Open**, then **Open** again.
+
+## Licence
+
+MIT: see [LICENSE](LICENSE).
