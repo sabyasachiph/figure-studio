@@ -22,9 +22,18 @@ def contained(slot: QRectF, w: float, h: float) -> QRectF:
     return rect
 
 
+def cropped_rect(rect: QRectF, crop: tuple[float, float, float, float]) -> QRectF:
+    left, top, right, bottom = crop
+    w, h = rect.width(), rect.height()
+    return rect.adjusted(left * w, top * h, -right * w, -bottom * h)
+
+
 def visible_area(rect: layout.Rect, panel: project.Panel, size: tuple[float, float]) -> QRectF:
     """Crop and cover in source units, rounding only raster images to whole pixels."""
     w, h = size
+    if panel.kind == "code":
+        # Use the full plot's physical dimensions, independent of PNG pixel rounding.
+        return cropped_rect(QRectF(0, 0, w, h), panel.crop)
     placement = compose.Placement(rect, Path(panel.image_name), None, panel.fit, panel.crop)
     edges = compose._visible_box(0, 0, w, h, placement, y_down=True)
     if placement.path.suffix.lower() != ".pdf":
@@ -34,7 +43,7 @@ def visible_area(rect: layout.Rect, panel: project.Panel, size: tuple[float, flo
 
 
 def paint_image(p: QPainter, slot: QRectF, pic: QPixmap, area: QRectF,
-                size: tuple[float, float], stretch: bool) -> None:
+                size: tuple[float, float], fill_slot: bool) -> None:
     if area.isEmpty():
         p.setPen(QColor("#B43232"))
         p.drawText(slot, Qt.AlignCenter | Qt.TextWordWrap, "Keep more of this image or change its fit.")
@@ -42,7 +51,7 @@ def paint_image(p: QPainter, slot: QRectF, pic: QPixmap, area: QRectF,
     w, h = size
     sx, sy = pic.width() / w, pic.height() / h
     src = QRectF(area.x() * sx, area.y() * sy, area.width() * sx, area.height() * sy)
-    dest = slot if stretch else contained(slot, area.width(), area.height())
+    dest = slot if fill_slot else contained(slot, area.width(), area.height())
     p.drawPixmap(dest, pic, src)
 
 

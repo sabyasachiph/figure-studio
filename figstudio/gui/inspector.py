@@ -87,8 +87,7 @@ class PanelInspector(QWidget):
         fit_row = row(label("Fit", "strong"), self.fit)
         fit_row.setStretch(1, 1)
         image.addLayout(fit_row)
-        self.crop = button("Crop…", lambda: window.canvas.start_crop(window.selected), "secondary")
-        self.reset_crop = button("Reset crop", lambda: window.set_panel_crop(window.selected, (0, 0, 0, 0)))
+        self.crop, self.reset_crop = self._crop_buttons()
         image.addLayout(row(self.crop, self.reset_crop))
         warning = label("Stretching changes the proportions; some journals do not allow this for micrographs.",
                         "muted")
@@ -132,13 +131,20 @@ class PanelInspector(QWidget):
         form.addStretch()
         return page
 
+    def _crop_buttons(self) -> tuple[QPushButton, QPushButton]:
+        window = self.host
+        crop = button("Crop…", lambda: window.canvas.start_crop(window.selected), "secondary")
+        reset = button("Reset crop", lambda: window.set_panel_crop(window.selected, (0, 0, 0, 0)))
+        return crop, reset
+
     def _build_code(self) -> None:
         form = QVBoxLayout(self.code)
         form.setContentsMargins(0, 0, 0, 0)
         form.setSpacing(9)
         self.editor = CodeEditor()
         self.editor.textChanged.connect(self._edited)
-        form.addLayout(row(label("Python code", "strong"), None,
+        self.code_crop, self.code_reset_crop = self._crop_buttons()
+        form.addLayout(row(self.code_crop, self.code_reset_crop, None,
                            button("Run (⌘↵)", self.run, "primary")))
         form.addWidget(self.editor, 1)
         form.addLayout(row(button("Paste code", self._paste, "small"),
@@ -298,12 +304,14 @@ class PanelInspector(QWidget):
         self.empty.setVisible(panel.kind == "empty")
         self.image.setVisible(panel.kind == "image")
         self.code.setVisible(panel.kind == "code")
+        ready = w.canvas.can_crop(pid) and not w.canvas.crop_active
         if panel.kind == "code":
+            self.code_crop.setEnabled(ready)
+            self.code_reset_crop.setEnabled(ready and any(panel.crop))
             with QSignalBlocker(self.editor):
                 self.editor.show_code(pid, panel.code)
             self.update_status()
         elif panel.kind == "image":
-            ready = bool(panel.image_name) and not w.canvas.crop_active
             self.choose_image.setEnabled(not w.canvas.crop_active)
             self.fit.setCurrentIndex(compose.FITS.index(panel.fit))
             self.fit.setEnabled(ready)

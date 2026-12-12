@@ -208,10 +208,19 @@ class PageCanvas(QGraphicsView):
     def crop_active(self) -> bool:
         return self.crop_panel is not None
 
+    def can_crop(self, panel_id: str) -> bool:
+        panel = self.project.panels[panel_id]
+        if panel_id not in self.source_sizes:
+            return False
+        if panel.kind == "code":
+            result = self.host.results.get(panel_id)
+            return bool(result and result.ok)
+        return panel.kind == "image"
+
     def start_crop(self, panel_id: str) -> None:
         panel = self.project.panels[panel_id]
-        if panel.kind != "image" or panel_id not in self.source_sizes:
-            raise ValueError("Choose an image before cropping.")
+        if not self.can_crop(panel_id):
+            raise ValueError("Choose an image or run the plot successfully before cropping.")
         self.set_tool("select")
         self.host.select_panel(panel_id)
         self.crop_panel = panel_id
@@ -224,9 +233,7 @@ class PageCanvas(QGraphicsView):
         return drawing.contained(box(self.rects[self.crop_panel]), *self.source_sizes[self.crop_panel])
 
     def _crop_rect(self) -> QRectF:
-        r = self._full_image()
-        l, t, right, bottom = self._crop
-        return r.adjusted(l*r.width(), t*r.height(), -right*r.width(), -bottom*r.height())
+        return drawing.cropped_rect(self._full_image(), self._crop)
 
     def drag_crop_edge(self, edge: str, x_mm: float, y_mm: float) -> None:
         if not self.crop_active or edge not in ("l", "t", "r", "b"):
@@ -522,11 +529,9 @@ class PageCanvas(QGraphicsView):
         kind = self.project.panels[pid].kind
         pic = self.picture(pid)
         if pic and not pic.isNull():
-            if kind == "image":
-                drawing.paint_image(p, r, pic, self.image_areas[pid], self.source_sizes[pid],
-                                    self.project.panels[pid].fit == "stretch")
-            else:
-                p.drawPixmap(r, pic, QRectF(pic.rect()))
+            # Keep the old plot preview filling the slot until the resized render arrives.
+            fill_slot = kind == "code" or self.project.panels[pid].fit == "stretch"
+            drawing.paint_image(p, r, pic, self.image_areas[pid], self.source_sizes[pid], fill_slot)
         else:
             inset = r.adjusted(5, 5, -5, -5)
             p.setBrush(QColor("#F8FAFC"))

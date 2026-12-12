@@ -283,6 +283,8 @@ class MainWindow(QMainWindow):
         previews = {}
         for pid, panel in p.panels.items():
             self._validated_crop(panel.crop)
+            if panel.kind == "code":
+                panel.fit = "contain"
             if panel.kind == "image" and panel.image_name:
                 previews[pid] = workers.run_sync(partial(workers.image_preview, assets / panel.image_name,
                                                         folder / f"{uuid4().hex}.png"), self._session)
@@ -322,18 +324,21 @@ class MainWindow(QMainWindow):
         rects = layout.compute_rects(p.layout, p.width_mm, p.height_mm, p.gap_mm)
         return {key: (r.w, r.h) for key, r in rects.items()}
 
+    def _queue_render(self, pid: str) -> None:
+        panel = self.project.panels[pid]
+        if panel.kind == "code" and panel.code.strip():
+            self._running.pop(pid, None)
+            self._pending.add(pid)
+            self.statuses[pid] = ("Updating preview…", INFO)
+            self._debounce.start()
+
     def _layout_changed(self, force: bool = False) -> None:
         self._mark()
         sizes = self._panel_sizes()
         for pid, size in sizes.items():
-            panel = self.project.panels[pid]
-            if panel.kind == "code" and panel.code.strip() and (force or self._sizes.get(pid) != size):
-                self._running.pop(pid, None)
-                self._pending.add(pid)
-                self.statuses[pid] = ("Updating preview…", INFO)
+            if force or self._sizes.get(pid) != size:
+                self._queue_render(pid)
         self._sizes = sizes
-        if self._pending:
-            self._debounce.start()
         self._refresh()
 
     def _fits(self, tree) -> bool:
@@ -451,7 +456,8 @@ class MainWindow(QMainWindow):
     def set_panel_fit(self, panel_id: str, fit: str) -> None:
         if fit not in compose.FITS:
             raise ValueError("Choose how the image should fit the panel.")
-        self.project.panels[panel_id].fit = fit
+        panel = self.project.panels[panel_id]
+        panel.fit = "contain" if panel.kind == "code" else fit
         self._mark()
         self._refresh()
 
@@ -472,7 +478,11 @@ class MainWindow(QMainWindow):
         values = self._validated_crop(crop)
         if panel_id == self.canvas.crop_panel:
             self.canvas.cancel_crop()
-        self.project.panels[panel_id].crop = values
+        panel = self.project.panels[panel_id]
+        if panel.crop == values:
+            return
+        panel.crop = values
+        self._queue_render(panel_id)
         self._mark()
         self._refresh()
 
@@ -572,10 +582,13 @@ class MainWindow(QMainWindow):
         for pid in list(self._pending):
             self.render_panel(pid)
 
+    def _code_size(self, pid: str) -> tuple[float, float]:
+        r = self.canvas.rects[pid]
+        return project.code_render_size(r.w, r.h, self.project.panels[pid].crop)
+
     def _inputs(self, pid: str) -> tuple:
         p = self.project
-        r = self.canvas.rects[pid]
-        return (p.panels[pid].code, r.w, r.h, p.font_preset, p.font_size_pt,
+        return (p.panels[pid].code, *self._code_size(pid), p.font_preset, p.font_size_pt,
                 self.python or p.python_path or render.default_python(), p.data_dir or None)
 
     def render_panel(self, panel_id: str, wait: bool = False) -> None:
@@ -597,6 +610,7 @@ class MainWindow(QMainWindow):
             self._rendered[panel_id] = inputs
             if result.ok:
                 self.previews[panel_id] = result.png_path
+                self.canvas.source_sizes[panel_id] = (width, height)
                 self.statuses[panel_id] = (f"Rendered in {elapsed:.1f} s", READY)
             else:
                 self.statuses[panel_id] = (result.error, ERROR)
@@ -626,11 +640,11 @@ class MainWindow(QMainWindow):
         code = panel.code
         # Preserve the original for Undo even if the request targets a hidden panel.
         self.inspector.editor.document_for(panel_id, code)
-        r = self.canvas.rects[panel_id]
+        width, height = self._code_size(panel_id)
         last = self.results.get(panel_id)
         preview = self.previews.get(panel_id) if look_at_render else None
         work = partial(workers.ask, os.environ.get("FIGSTUDIO_CLAUDE") or None,
-                       request=request, current_code=code, width_mm=r.w, height_mm=r.h,
+                       request=request, current_code=code, width_mm=width, height_mm=height,
                        font_preset=self.project.font_preset, data_files=list(self.data_files),
                        error=last.error if last and not last.ok else None,
                        preview_png=str(preview) if preview and preview.is_file() else None)
@@ -669,7 +683,7 @@ class MainWindow(QMainWindow):
             if p.panels[pid].kind != "code" or pid in self._running:
                 continue
             result = self.results.get(pid)
-            if (self._rendered.get(pid) != self._inputs(pid) or not result or not result.ok
+            if (pid in self._pending or self._rendered.get(pid) != self._inputs(pid) or not result or not result.ok
                     or not result.pdf_path.is_file()):
                 self.render_panel(pid)
         # Snapshot the inputs. The user can keep editing while these jobs finish.
