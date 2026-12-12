@@ -27,6 +27,9 @@ double-click **Install Figure Studio** (needs internet once, about 500 MB, no ad
    *Keep proportions* (default), *Stretch to fill* (fills the panel, changes proportions) or *Fill and crop* (fills the panel, trims the overflow).
    **Crop…** lets you drag the edges to keep only part of the image; **Done** to finish, **Reset crop** to undo. Your original file is never changed.
    Note: some journals do not allow stretched micrographs.
+   **Python plots can be cropped too**: select the plot panel and click **Crop…** next to **Run**. The plot is redrawn larger behind the
+   scenes so the part you keep fills the panel with text and lines at their true size (not blown up). To zoom into a data range instead,
+   change the axis limits in the code or ask Claude (e.g. "show only 500–700 nm").
 5. **Rearrange**: drag a panel onto another panel's centre to swap them, or onto an edge to put it on that side. Drag the gaps between panels to resize.
    Labels a), b), c) follow automatically; change their style in **Panel labels**, or per panel type your own label or hide it.
 6. **Shapes and text**: the tool strip above the page has **Box, Ellipse, Line, Arrow, Text**. Pick a tool and drag on the page
