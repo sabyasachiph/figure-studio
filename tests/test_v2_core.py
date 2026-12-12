@@ -195,3 +195,12 @@ def test_pptx_rejects_non_pptx(tmp_path, fig_pdf):
     bad.write_text("nope")
     with pytest.raises(ValueError):
         C.export_pptx(fig_pdf, bad, dpi=72)
+
+
+def test_shape_stacking_follows_list_order(tmp_path):
+    line_first = [Shape("line", 0, 20, 100, 0, stroke="#0000FF", line_width_pt=6),
+                  Shape("rect", 30, 10, 40, 20, stroke=None, fill="#FF0000")]
+    im = raster(tmp_path, [], 100, 50, shapes=line_first, name="z1")
+    assert near(im.getpixel((500, 200)), RED)       # the later box covers the line
+    im = raster(tmp_path, [], 100, 50, shapes=line_first[::-1], name="z2")
+    assert near(im.getpixel((500, 200)), BLUE)      # now the line is on top

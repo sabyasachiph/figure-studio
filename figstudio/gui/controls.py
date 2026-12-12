@@ -2,8 +2,8 @@
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QRectF, QSignalBlocker, Qt
-from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
+from PySide6.QtCore import QPointF, QRectF, QSignalBlocker, Qt
+from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDoubleSpinBox, QFrame, QHBoxLayout, QVBoxLayout, QWidget, QLabel, QPushButton,
 )
@@ -12,8 +12,11 @@ from figstudio import layout, styles
 
 
 if TYPE_CHECKING:
+    from .canvas import PageCanvas
     from .main_window import MainWindow
 
+TOOLS = {"select": ("Select", "V"), "rect": ("Box", "R"), "ellipse": ("Ellipse", "E"),
+         "line": ("Line", "L"), "arrow": ("Arrow", "A"), "text": ("Text", "T")}
 
 THEME = """
 QMainWindow, QDialog, #inspector, #tools, QScrollArea { background: white; }
@@ -39,6 +42,8 @@ QPushButton#secondary { color: #215C99; background: #EFF6FF; border-color: #BDD5
 QPushButton:hover, QPushButton#flat:hover, QPushButton#secondary:hover,
 QComboBox:hover, QDoubleSpinBox:hover { background: #EAF2FB; border-color: #A5C3E2; }
 QPushButton:pressed, QPushButton#flat:pressed, QPushButton:checked { background: #DCEBFB; }
+QPushButton#flat:checked { background: #E5F0FF; color: #1D568F; border-color: #A5C3E2; }
+QPushButton#delete { color: #AE3434; }
 QPushButton#primary { background: #2B6CB0; color: white; border-color: #2B6CB0; padding: 0 15px; }
 QPushButton#primary:hover { background: #235D9B; }
 QPushButton#primary:pressed { background: #1B497A; }
@@ -173,12 +178,62 @@ def tool_icon(name: str) -> QIcon:
             painter.drawLine(13, 8, 9, 12)
             painter.drawLine(2, 12, 2, 16)
             painter.drawLine(2, 16, 16, 16)
+        elif name == "select":
+            painter.drawPolygon(QPolygonF([QPointF(x, y) for x, y in
+                                [(3, 1), (15, 10), (10, 10), (13, 16), (10, 17), (7, 11), (3, 15)]]))
+        elif name == "rect":
+            painter.drawRect(QRectF(1.5, 3.5, 15, 11))
+        elif name == "ellipse":
+            painter.drawEllipse(QRectF(1.5, 3, 15, 12))
+        elif name in ("line", "arrow"):
+            painter.drawLine(2, 15, 16, 3)
+            if name == "arrow":
+                painter.drawLine(16, 3, 9, 3)
+                painter.drawLine(16, 3, 16, 10)
+        elif name == "text":
+            painter.drawLine(3, 3, 15, 3)
+            painter.drawLine(9, 3, 9, 15)
+            painter.drawLine(6, 15, 12, 15)
             painter.drawLine(16, 16, 16, 12)
         else:
             painter.drawLine(3, 9, 15, 9)
             if name == "add":
                 painter.drawLine(9, 3, 9, 15)
     return QIcon(pic)
+
+
+class DrawingBar(QFrame):
+    def __init__(self, canvas: "PageCanvas"):
+        super().__init__()
+        self.setObjectName("tools")
+        buttons = {}
+        line = row(gap=4)
+        line.setContentsMargins(14, 6, 14, 6)
+        self.setLayout(line)
+        for kind, (name, shortcut) in TOOLS.items():
+            btn = button(name, lambda k=kind: canvas.set_tool(k), "flat")
+            btn.setIcon(tool_icon(kind))
+            btn.setCheckable(True)
+            btn.setToolTip(f"{name} ({shortcut})")
+            buttons[kind] = btn
+            line.addWidget(btn)
+        hint = label("Drag the handles to keep part of the image.", "strong")
+        cancel = button("Cancel", canvas.cancel_crop)
+        done = button("Done", canvas.finish_crop, "primary")
+        line.addWidget(hint)
+        line.addStretch()
+        line.addWidget(cancel)
+        line.addWidget(done)
+
+        def sync():
+            for kind, btn in buttons.items():
+                btn.setVisible(not canvas.crop_active)
+                btn.setChecked(canvas.tool == kind)
+            for widget in (hint, cancel, done):
+                widget.setVisible(canvas.crop_active)
+
+        canvas.mode_changed.connect(sync)
+        sync()
 
 
 def field(title: str, *controls) -> QVBoxLayout:
@@ -242,7 +297,7 @@ class PageBar(QFrame):
         bar.addLayout(field("Height", self.height_mm))
         bar.addLayout(field("Gap", self.gap))
         bar.addSpacing(6)
-        bar.addLayout(field("Plot font", self.font_preset), 4)
+        bar.addLayout(field("Figure font", self.font_preset), 4)
         bar.addLayout(field("Size", self.font_size))
         bar.addSpacing(6)
         bar.addLayout(field("Panel labels", self.fmt, self.label_size, self.bold))

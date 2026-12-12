@@ -131,8 +131,8 @@ def _placement_transform(source: PageObject, rect: Rect, height_mm: float, stret
     )
 
 
-def _draw_shape(ax, shape: Shape) -> None:
-    """Draw one shape in page millimetres (the axes span the page, y downward)."""
+def _draw_shape(ax, shape: Shape, z: float) -> None:
+    """Draw one shape in page millimetres (the axes span the page, y downward) at stacking level z."""
     from matplotlib.lines import Line2D
     from matplotlib.patches import Ellipse, FancyArrowPatch, Rectangle
 
@@ -142,22 +142,23 @@ def _draw_shape(ax, shape: Shape) -> None:
     if shape.kind in ("rect", "text"):
         if shape.kind == "rect" or shape.stroke or shape.fill:
             ax.add_patch(Rectangle((shape.x, shape.y), shape.w, shape.h, facecolor=shape.fill or "none",
-                                   edgecolor=stroke, linewidth=lw, linestyle=style))
+                                   edgecolor=stroke, linewidth=lw, linestyle=style, zorder=z))
         if shape.kind == "text" and shape.text:
             pad = 0.8
             ax.text(shape.x + pad, shape.y + pad, shape.text, ha="left", va="top", fontsize=shape.font_size_pt,
-                    fontweight="bold" if shape.bold else "normal", color=shape.text_color, linespacing=1.15)
+                    fontweight="bold" if shape.bold else "normal", color=shape.text_color, linespacing=1.15, zorder=z + 0.5)
     elif shape.kind == "ellipse":
         ax.add_patch(Ellipse((shape.x + shape.w / 2, shape.y + shape.h / 2), abs(shape.w), abs(shape.h),
-                             facecolor=shape.fill or "none", edgecolor=stroke, linewidth=lw, linestyle=style))
+                             facecolor=shape.fill or "none", edgecolor=stroke, linewidth=lw, linestyle=style,
+                             zorder=z))
     elif shape.kind == "line":
         ax.add_line(Line2D([shape.x, shape.x + shape.w], [shape.y, shape.y + shape.h], color=stroke,
-                           linewidth=shape.line_width_pt, linestyle=style, solid_capstyle="butt"))
+                           linewidth=shape.line_width_pt, linestyle=style, solid_capstyle="butt", zorder=z))
     elif shape.kind == "arrow":
         ax.add_patch(FancyArrowPatch((shape.x, shape.y), (shape.x + shape.w, shape.y + shape.h),
                                      arrowstyle="-|>", mutation_scale=6 + 3 * shape.line_width_pt,
                                      color=stroke, linewidth=shape.line_width_pt, linestyle=style,
-                                     shrinkA=0, shrinkB=0))
+                                     shrinkA=0, shrinkB=0, zorder=z))
 
 
 def _overlay(
@@ -181,8 +182,8 @@ def _overlay(
             ax.set_ylim(height_mm, 0)
             ax.set_axis_off()
             ax.patch.set_visible(False)
-            for shape in shapes:
-                _draw_shape(ax, shape)
+            for level, shape in enumerate(shapes):  # list order = stacking order
+                _draw_shape(ax, shape, z=1 + level)
         dx, dy = style.offset_mm
         for panel in placements:
             if panel.label is None:

@@ -1,21 +1,24 @@
 """Figure Studio document window and coordination of background jobs."""
 import os
 from copy import deepcopy
+from dataclasses import replace
 from functools import partial
+from math import isfinite
 from pathlib import Path
 from uuid import uuid4
 
 from PySide6.QtCore import QSignalBlocker, Qt, QTimer
 from PySide6.QtGui import QAction, QIcon, QKeySequence
 from PySide6.QtWidgets import (
-    QApplication, QDialog, QDialogButtonBox, QFrame, QInputDialog, QLineEdit,
-    QMainWindow, QMenu, QMessageBox, QPushButton, QScrollArea, QVBoxLayout, QWidget,
+    QAbstractSpinBox, QApplication, QDialog, QDialogButtonBox, QFrame, QInputDialog, QLineEdit,
+    QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
 from figstudio import compose, layout, project, render, styles
+from figstudio.shapes import Shape
 from . import workers
 from .canvas import PageCanvas, valid_size
-from .controls import button, label, PageBar, row, THEME, template_icon, tool_icon
+from .controls import button, DrawingBar, label, PageBar, row, THEME, template_icon, tool_icon
 from .inspector import PanelInspector
 from .settings import ICON, Settings, no_prompts, session_folder
 
@@ -35,6 +38,7 @@ class MainWindow(QMainWindow):
         self._dirty = False
         self.project = project.Project()
         self.selected: str | None = None
+        self.selected_shape: str | None = None
         self.data_files: list[str] = []
         self.previews: dict[str, Path] = {}
         self.results: dict[str, render.RenderResult] = {}
@@ -59,7 +63,7 @@ class MainWindow(QMainWindow):
         stack = QVBoxLayout(root)
         stack.setContentsMargins(0, 0, 0, 0)
         stack.setSpacing(0)
-        self.canvas = PageCanvas()
+        self.canvas = PageCanvas(self)
         self.canvas.previews = self.previews
         self.canvas.panel_selected.connect(self.select_panel)
         self.canvas.layout_changed.connect(self._layout_changed)
@@ -75,11 +79,43 @@ class MainWindow(QMainWindow):
         scroll.setWidgetResizable(True)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         scroll.setWidget(self.inspector)
-        stack.addLayout(row(self.canvas, scroll, gap=0), 1)
+        workspace = QVBoxLayout()
+        workspace.setSpacing(0)
+        workspace.addWidget(DrawingBar(self.canvas))
+        workspace.addWidget(self.canvas, 1)
+        body = row(gap=0)
+        body.addLayout(workspace, 1)
+        body.addWidget(scroll)
+        stack.addLayout(body, 1)
         self.summary = label("", "muted")
         self.statusBar().setSizeGripEnabled(False)
         self.statusBar().addPermanentWidget(self.summary)
-        self.statusBar().addWidget(label("Drag to swap panels or place one along an edge. Drag a gap to resize.", "muted"))
+        self.guidance = label("", "muted")
+        self.statusBar().addWidget(self.guidance)
+        self.canvas.mode_changed.connect(self._guidance)
+
+    def _guidance(self) -> None:
+        if self.canvas.crop_active:
+            text = "Drag the handles to crop. Press Enter to finish or Esc to cancel."
+        elif self.canvas.tool == "text":
+            text = "Click to add text, or drag to draw a text box."
+        elif self.canvas.tool != "select":
+            text = "Drag on the page to draw. Hold Shift for a square, circle or 45° angles."
+        elif self.selected_shape:
+            text = "Drag to move or resize. Use arrow keys to nudge. Hold Shift for larger steps."
+        else:
+            text = "Drag to swap panels or place one along an edge. Drag a gap to resize."
+        self.guidance.setText(text)
+
+    def keyPressEvent(self, event) -> None:
+        # Also accept drawing keys after a toolbar click. Let editors own typing.
+        if event.key() == Qt.Key_Escape and self.inspector.shape.text.hasFocus():
+            self.canvas.setFocus()
+            return
+        if not isinstance(self.focusWidget(), (QLineEdit, QPlainTextEdit, QAbstractSpinBox)):
+            if self.canvas.handle_key(event):
+                return
+        super().keyPressEvent(event)
 
     def _menus(self) -> None:
         def action(menu, title, handler, shortcut=None, icon=None):
@@ -106,6 +142,8 @@ class MainWindow(QMainWindow):
                 self.export_menu.addAction(item)
             if dpi == 600:
                 item = action(files, "Export for Overleaf (PDF + LaTeX)…", partial(self._export_dialog, "pdf"))
+                self.export_menu.addAction(item)
+                item = action(files, "Export to PowerPoint slide…", partial(self._export_dialog, "pptx"))
                 self.export_menu.addAction(item)
                 files.addSeparator()
                 self.export_menu.addSeparator()
@@ -186,8 +224,9 @@ class MainWindow(QMainWindow):
         self.setWindowTitle(("• " if dirty else "") + name + " - Figure Studio")
 
     def _install(self, p: project.Project, folder: Path, path: Path | None,
-                 previews: dict[str, Path]) -> None:
+                 previews: dict[str, tuple[Path, tuple]]) -> None:
         self._debounce.stop()
+        self.canvas.reset_interaction()
         for pid in self.project.panels:
             self.inspector.forget(pid)
         self.data_files.clear()
@@ -198,7 +237,8 @@ class MainWindow(QMainWindow):
         self.results.clear()
         self.statuses.clear()
         self.previews.clear()
-        self.previews.update(previews)
+        self.previews.update({pid: path for pid, (path, _) in previews.items()})
+        self.canvas.source_sizes = {pid: size for pid, (_, size) in previews.items()}
         self.project = self.canvas.project = p
         self.assets_dir = folder / "assets"
         self.render_dir = folder / "renders"
@@ -242,6 +282,7 @@ class MainWindow(QMainWindow):
                 return
         previews = {}
         for pid, panel in p.panels.items():
+            self._validated_crop(panel.crop)
             if panel.kind == "image" and panel.image_name:
                 previews[pid] = workers.run_sync(partial(workers.image_preview, assets / panel.image_name,
                                                         folder / f"{uuid4().hex}.png"), self._session)
@@ -252,6 +293,7 @@ class MainWindow(QMainWindow):
             self.render_all()
 
     def save_project(self, path) -> None:
+        self.canvas.finish_crop()
         path = Path(path)
         if path.suffix.lower() != ".figstudio":
             path = Path(str(path) + ".figstudio")
@@ -324,24 +366,114 @@ class MainWindow(QMainWindow):
         return pid
 
     def _invalidate(self, pid: str) -> None:
+        if self.canvas.crop_panel == pid:
+            self.canvas.cancel_crop()
+        self.canvas.source_sizes.pop(pid, None)
         self._pending.discard(pid)
         for mapping in (self._running, self._rendered, self.asking, self.previews, self.results, self.statuses):
             mapping.pop(pid, None)
 
     def remove_panel(self, panel_id: str) -> None:
         p = self.project
+        self._invalidate(panel_id)
         p.layout = layout.remove(p.layout, panel_id)
         del p.panels[panel_id]
-        self._invalidate(panel_id)
         self.inspector.forget(panel_id)
         if self.selected == panel_id:
             self.select_panel(None)
         self._layout_changed()
 
     def select_panel(self, panel_id: str | None) -> None:
-        self.selected = self.canvas.selected = panel_id or None
+        self._select(panel_id or None, None)
+
+    def _select(self, panel_id: str | None, shape_id: str | None) -> None:
+        if self.canvas.crop_active and panel_id != self.canvas.crop_panel:
+            self.canvas.cancel_crop()
+        self.selected_shape = shape_id
+        self.selected = self.canvas.selected = panel_id
         self.remove_button.setEnabled(bool(panel_id))
         self.remove_action.setEnabled(bool(panel_id))
+        self._guidance()
+        self._refresh()
+
+    def shape(self, shape_id: str) -> Shape:
+        for shape in self.project.shapes:
+            if shape.id == shape_id:
+                return shape
+        raise KeyError(shape_id)
+
+    def select_shape(self, shape_id: str | None) -> None:
+        if shape_id is not None:
+            self.shape(shape_id)
+        self._select(None, shape_id)
+
+    def add_shape(self, shape: Shape) -> str:
+        if any(s.id == shape.id for s in self.project.shapes):
+            raise ValueError("This shape is already on the page.")
+        self.project.shapes.append(shape)
+        self._mark()
+        self.select_shape(shape.id)
+        return shape.id
+
+    def _shape_changed(self) -> None:
+        # A drag can deliver many updates per second. Panel geometry stays fixed.
+        self._mark()
+        self.canvas.viewport().update()
+        self.inspector.refresh()
+
+    def update_shape(self, shape_id: str, **changes) -> None:
+        if "id" in changes:
+            raise ValueError("A shape’s identity cannot change.")
+        shape = self.shape(shape_id)
+        updated = replace(shape, **changes)
+        if updated != shape:
+            self.project.shapes[self.project.shapes.index(shape)] = updated
+            self._shape_changed()
+
+    def remove_shape(self, shape_id: str) -> None:
+        self.project.shapes.remove(self.shape(shape_id))
+        self._mark()
+        if self.selected_shape == shape_id:
+            self.select_shape(None)
+        else:
+            self._refresh()
+
+    def move_shape_order(self, shape_id: str, direction: int) -> None:
+        if direction not in (-1, 1):
+            raise ValueError("Move one step forward or backward.")
+        shapes = self.project.shapes
+        i = shapes.index(self.shape(shape_id))
+        j = i + direction
+        if 0 <= j < len(shapes):
+            shapes[i], shapes[j] = shapes[j], shapes[i]
+            self._shape_changed()
+
+    def set_panel_fit(self, panel_id: str, fit: str) -> None:
+        if fit not in compose.FITS:
+            raise ValueError("Choose how the image should fit the panel.")
+        self.project.panels[panel_id].fit = fit
+        self._mark()
+        self._refresh()
+
+    @staticmethod
+    def _validated_crop(crop) -> tuple[float, float, float, float]:
+        if isinstance(crop, (str, bytes)):
+            raise ValueError("Provide four crop margins.")
+        try:
+            left, top, right, bottom = values = tuple(float(v) for v in crop)
+        except (ValueError, TypeError, OverflowError) as exc:
+            raise ValueError("Provide four crop margins.") from exc
+        if (not all(isfinite(v) and v >= 0 for v in values)
+                or left + right > 0.95 or top + bottom > 0.95):
+            raise ValueError("Keep at least 5% of the image in each direction.")
+        return values
+
+    def set_panel_crop(self, panel_id: str, crop) -> None:
+        values = self._validated_crop(crop)
+        if panel_id == self.canvas.crop_panel:
+            self.canvas.cancel_crop()
+        self.project.panels[panel_id].crop = values
+        self._mark()
         self._refresh()
 
     def set_page(self, width_mm=None, height_mm=None, gap_mm=None, preset=None) -> None:
@@ -392,6 +524,7 @@ class MainWindow(QMainWindow):
         self._invalidate(pid)
         self.inspector.forget(pid)
         panel.kind, panel.code, panel.image_name = kind, "", None
+        panel.fit, panel.crop = "contain", (0, 0, 0, 0)
         self._mark()
         self._refresh()
 
@@ -399,6 +532,7 @@ class MainWindow(QMainWindow):
         panel = self.project.panels[panel_id]
         if panel.kind != "code":
             self._invalidate(panel_id)
+            panel.fit, panel.crop = "contain", (0, 0, 0, 0)
         panel.kind, panel.code, panel.image_name = "code", code, None
         self._running.pop(panel_id, None)
         self._pending.discard(panel_id)
@@ -421,12 +555,14 @@ class MainWindow(QMainWindow):
             n += 1
             target = self.assets_dir / f"{Path(name).stem} {n}{source.suffix}"
         self.message("Preparing image…")
-        path = workers.run_sync(partial(workers.image_preview, source,
-                                        self.render_dir / f"{uuid4().hex}.png", target), self._session)
+        preview = self.render_dir / f"{uuid4().hex}.png"
+        path, size = workers.run_sync(partial(workers.image_preview, source, preview, target), self._session)
         panel = self.project.panels[panel_id]
         self._invalidate(panel_id)
         self.inspector.forget(panel_id)
         panel.kind, panel.code, panel.image_name = "image", "", target.name
+        panel.crop = (0, 0, 0, 0)
+        self.canvas.source_sizes[panel_id] = size
         self.previews[panel_id] = path
         self._mark()
         self._refresh()
@@ -522,11 +658,14 @@ class MainWindow(QMainWindow):
                 self._running[panel_id].wait()
 
     def _prepare_export(self, path: Path, dpi: int):
-        if path.suffix.lower() not in {".pdf", ".tif", ".tiff", ".png"}:
-            raise ValueError("Choose PDF, PNG or TIFF for your figure.")
+        if path.suffix.lower() not in {".pdf", ".tif", ".tiff", ".png", ".pptx"}:
+            raise ValueError("Choose PDF, PNG, TIFF or PowerPoint for your figure.")
+        self.canvas.finish_crop()
         self.message("Preparing the figure for export…")
         p = self.project
-        for pid in self.order():
+        for number, pid in enumerate(self.order(), 1):
+            if pid in self.canvas.image_areas and self.canvas.image_areas[pid].isEmpty():
+                raise ValueError(f"Panel {number} has no pixels left. Keep more of the image or change its fit.")
             if p.panels[pid].kind != "code" or pid in self._running:
                 continue
             result = self.results.get(pid)
@@ -547,17 +686,35 @@ class MainWindow(QMainWindow):
 
         return list(tasks.values()), compose_job
 
-    def _exported(self, path: Path) -> None:
+    def _exported(self, path: Path, result: Path | int) -> None:
         self.settings.remember(path.parent)
-        self.message(f"Exported {path.name}")
+        if isinstance(result, int):
+            message = f"Added as slide {result} of {path.name}."
+            self.message(message)
+            if not no_prompts():
+                QMessageBox.information(self, "Exported to PowerPoint", message)
+        else:
+            self.message(f"Exported {path.name}")
 
-    def export(self, path, dpi: int = 600) -> Path:
-        tasks, compose_job = self._prepare_export(Path(path), dpi)
+    def _export_sync(self, path: Path, dpi: int) -> Path | int:
+        tasks, compose_job = self._prepare_export(path, dpi)
         for task in tasks:
             task.wait()
         result = workers.run_sync(compose_job(), self._session)
-        self._exported(result)
+        self._exported(path, result)
         return result
+
+    def export(self, path, dpi: int = 600) -> Path:
+        path = Path(path)
+        if path.suffix.lower() == ".pptx":
+            raise ValueError("Use Export to PowerPoint slide for a presentation.")
+        return self._export_sync(path, dpi)
+
+    def export_pptx(self, path) -> int:
+        path = Path(path)
+        if path.suffix.lower() != ".pptx":
+            raise ValueError("Choose a PowerPoint (.pptx) file.")
+        return self._export_sync(path, 600)
 
     @staticmethod
     def _copy_snippet(pdf: Path, preset: str) -> str:
@@ -570,6 +727,7 @@ class MainWindow(QMainWindow):
         return self._copy_snippet(pdf, self.project.page_preset)
 
     def _confirm(self) -> bool:
+        self.canvas.finish_crop()
         if not self._dirty or no_prompts():
             return True
         prompt = QMessageBox(QMessageBox.Question, "Save changes?",
@@ -613,8 +771,10 @@ class MainWindow(QMainWindow):
 
     def _export_dialog(self, ext: str, dpi: int = 600) -> None:
         stem = self._path.stem if self._path else "Figure"
-        files = self.settings.choose(self, "Export figure", f"{ext.upper()} (*.{ext})",
-                                     filename=f"{stem}.{ext}")
+        pptx = ext == "pptx"
+        title = "Add a slide to an existing or new presentation" if pptx else "Export figure"
+        files = self.settings.choose(self, title, f"{ext.upper()} (*.{ext})",
+                                     filename=f"{stem}.{ext}", append=pptx)
         if not files:
             return
         path = Path(files[0])
@@ -630,10 +790,13 @@ class MainWindow(QMainWindow):
         def finish(result, elapsed):
             if self._session is None:
                 return
+            if pptx and isinstance(result, OSError):
+                self.error(f"Couldn’t save {path.name}. Check that the folder is writable and has space available.")
+                return
             if isinstance(result, Exception):
                 self.error(f"Couldn’t export the figure. {result}")
                 return
-            self._exported(result)
+            self._exported(path, result)
             if ext == "pdf":
                 snippet = self._copy_snippet(result, preset)
                 if no_prompts():

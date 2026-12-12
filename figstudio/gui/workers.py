@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from threading import Lock
 from time import monotonic
 
+import pypdfium2 as pdfium
 from PIL import Image
 from PySide6.QtCore import QEventLoop, QObject, QRunnable, Qt, QThreadPool, Signal, Slot
 
@@ -77,26 +78,30 @@ def ask(executable: str | None, **kwargs) -> str:
 _pdf_lock = Lock()
 
 
-def image_preview(source: Path, preview: Path, destination: Path | None = None) -> Path:
+def image_preview(source: Path, preview: Path, destination: Path | None = None) -> tuple[Path, tuple]:
+    """Keep the original dimensions for fitting, even when the preview is downsampled."""
     if destination:
         copyfile(source, destination)
         source = destination
     if source.suffix.lower() == ".pdf":
         with _pdf_lock:
-            return compose.export_raster(source, preview, dpi=144)
+            with pdfium.PdfDocument(source) as document:
+                size = document[0].get_size()
+            return compose.export_raster(source, preview, dpi=144), size
     with Image.open(source) as picture:
         if picture.format not in {"PNG", "JPEG", "TIFF"}:
             raise ValueError("Choose a PNG, JPEG, TIFF or PDF file.")
-        if picture.format != "TIFF" and max(picture.size) <= 3000:
+        size = picture.size
+        if picture.format != "TIFF" and max(size) <= 3000:
             picture.load()
-            return source
+            return source, size
         picture.thumbnail((3000, 3000))
         picture.convert("RGBA").save(preview)
-    return preview
+    return preview, size
 
 
 def export_figure(path: Path, dpi: int, p: project.Project, rects: dict[str, layout.Rect],
-                  assets: Path, results: dict[str, render.RenderResult]) -> Path:
+                  assets: Path, results: dict[str, render.RenderResult]) -> Path | int:
     labels = project.labels_for(p)
     placements = []
     for number, pid in enumerate(layout.reading_order(rects), 1):
@@ -114,12 +119,14 @@ def export_figure(path: Path, dpi: int, p: project.Project, rects: dict[str, lay
             if not result.ok:
                 raise ValueError(f"Check the code in panel {number}. {result.error}")
             source = result.pdf_path
-        placements.append(compose.Placement(rects[pid], source, labels[pid]))
+        placements.append(compose.Placement(rects[pid], source, labels[pid], panel.fit, panel.crop))
     rc = styles.rcparams(p.font_preset, p.font_size_pt)
     # Stage beside the final file so a failed export leaves the old file intact.
     with TemporaryDirectory(dir=path.parent) as temp, _pdf_lock:
         pdf = compose.compose_pdf(Path(temp) / "figure.pdf", p.width_mm, p.height_mm,
-                                  placements, p.label_style, rc)
+                                  placements, p.label_style, rc, shapes=p.shapes)
+        if path.suffix.lower() == ".pptx":
+            return compose.export_pptx(pdf, path, dpi)
         result = pdf
         if path.suffix.lower() != ".pdf":
             result = compose.export_raster(pdf, pdf.with_suffix(path.suffix), dpi)

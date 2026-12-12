@@ -42,11 +42,16 @@ class Settings:
             pass
 
     def choose(self, parent, title: str, filters: str = "", *, filename: str = "",
-               multiple: bool = False, directory: bool = False) -> list[str]:
+               multiple: bool = False, directory: bool = False, append: bool = False) -> list[str]:
         if no_prompts():
             return []
         folder = self.values.get("last_folder") or str(Path.home())
         dialog = QFileDialog(parent, title, str(folder), filters)
+        if append:
+            # The native macOS save panel always asks to replace an existing file.
+            dialog.setOption(QFileDialog.DontUseNativeDialog)
+            dialog.setOption(QFileDialog.DontConfirmOverwrite)
+            dialog.setLabelText(QFileDialog.Accept, "Add slide")
         if directory:
             dialog.setFileMode(QFileDialog.Directory)
             dialog.setOption(QFileDialog.ShowDirsOnly)

@@ -8,9 +8,10 @@ from PySide6.QtWidgets import (
     QListWidget, QListWidgetItem, QPlainTextEdit, QPushButton, QToolButton, QVBoxLayout, QWidget,
 )
 
-from figstudio import layout
+from figstudio import compose, layout
 from .code_editor import CodeEditor
-from .controls import button, CheckBox, ComboBox, label, row, rule, template_icon
+from .controls import button, CheckBox, ComboBox, label, row, rule, template_icon, TOOLS
+from .shape_inspector import ShapeInspector
 
 if TYPE_CHECKING:
     from .main_window import MainWindow
@@ -35,6 +36,8 @@ class PanelInspector(QWidget):
         outer.addWidget(rule())
         self.hint = self._welcome()
         outer.addWidget(self.hint, 1)
+        self.shape = ShapeInspector(window)
+        outer.addWidget(self.shape, 1)
         self.controls = QWidget()
         outer.addWidget(self.controls, 1)
         form = QVBoxLayout(self.controls)
@@ -68,7 +71,8 @@ class PanelInspector(QWidget):
         self.image = QWidget()
         image = QVBoxLayout(self.image)
         image.setContentsMargins(0, 0, 0, 0)
-        image.addWidget(button("Choose image…", self._choose_image))
+        self.choose_image = button("Choose image…", self._choose_image)
+        image.addWidget(self.choose_image)
         self.filename = label("", "strong")
         self.filename.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         self.filename.setWordWrap(True)
@@ -76,7 +80,20 @@ class PanelInspector(QWidget):
         self.thumbnail = label("")
         self.thumbnail.setAlignment(Qt.AlignCenter)
         image.addWidget(self.thumbnail)
-        image.addWidget(label("Images keep their original proportions.", "muted"))
+        self.fit = ComboBox()
+        self.fit.setAccessibleName("Image fit")
+        self.fit.addItems(["Keep proportions", "Stretch to fill", "Fill and crop"])
+        self.fit.activated.connect(lambda i: window.set_panel_fit(window.selected, compose.FITS[i]))
+        fit_row = row(label("Fit", "strong"), self.fit)
+        fit_row.setStretch(1, 1)
+        image.addLayout(fit_row)
+        self.crop = button("Crop…", lambda: window.canvas.start_crop(window.selected), "secondary")
+        self.reset_crop = button("Reset crop", lambda: window.set_panel_crop(window.selected, (0, 0, 0, 0)))
+        image.addLayout(row(self.crop, self.reset_crop))
+        warning = label("Stretching changes the proportions; some journals do not allow this for micrographs.",
+                        "muted")
+        warning.setWordWrap(True)
+        image.addWidget(warning)
         image.addStretch()
         form.addWidget(self.image, 1)
         self.code = QWidget()
@@ -241,6 +258,10 @@ class PanelInspector(QWidget):
         with QSignalBlocker(self.editor):
             self.editor.forget(pid)
 
+    def edit_text(self) -> None:
+        self.shape.text.setFocus()
+        self.shape.text.selectAll()
+
     def refresh(self) -> None:
         w = self.host
         pid = w.selected
@@ -252,7 +273,15 @@ class PanelInspector(QWidget):
             self.log_toggle.setChecked(False)
             self._refresh_files()
         self.controls.setVisible(bool(pid))
-        self.hint.setVisible(not pid)
+        self.kind.setEnabled(not w.canvas.crop_active)
+        self.hint.setVisible(not pid and not w.selected_shape)
+        self.shape.setVisible(bool(w.selected_shape))
+        if w.selected_shape:
+            s = w.shape(w.selected_shape)
+            self.title.setText("Text box" if s.kind == "text" else TOOLS[s.kind][0])
+            self.size_text.setText(f"{abs(s.w):.1f} × {abs(s.h):.1f} mm")
+            self.shape.sync(s)
+            return
         if not pid:
             self.title.setText("Panel inspector")
             self.size_text.clear()
@@ -274,6 +303,12 @@ class PanelInspector(QWidget):
                 self.editor.show_code(pid, panel.code)
             self.update_status()
         elif panel.kind == "image":
+            ready = bool(panel.image_name) and not w.canvas.crop_active
+            self.choose_image.setEnabled(not w.canvas.crop_active)
+            self.fit.setCurrentIndex(compose.FITS.index(panel.fit))
+            self.fit.setEnabled(ready)
+            self.crop.setEnabled(ready)
+            self.reset_crop.setEnabled(ready and any(panel.crop))
             self.filename.setText(panel.image_name or "No image selected")
             pic = w.canvas.picture(pid)
             if pic:
