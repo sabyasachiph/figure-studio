@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from figstudio.layout import Node, TEMPLATES, compute_rects, from_dict, panel_ids, reading_order, to_dict
+from figstudio.shapes import Shape
 from figstudio.styles import LabelStyle, label_text
 
 
@@ -20,6 +21,8 @@ class Panel:
     image_name: str | None = None
     label_override: str | None = None
     hide_label: bool = False
+    fit: str = "contain"                                   # "contain" | "stretch" | "cover" (images)
+    crop: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0)  # fractions cut from left, top, right, bottom
 
 
 @dataclass
@@ -37,6 +40,7 @@ class Project:
     data_dir: str = ""
     layout: Node | None = None
     panels: dict[str, Panel] = field(default_factory=dict)
+    shapes: list[Shape] = field(default_factory=list)       # boxes, ellipses, lines, arrows, text boxes
 
 
 def _is_plain_name(name: str) -> bool:
@@ -100,9 +104,12 @@ def save_project(project: Project, path: Path, assets_dir: Path) -> None:
                 "image_name": panel.image_name,
                 "label_override": panel.label_override,
                 "hide_label": bool(panel.hide_label),
+                "fit": panel.fit,
+                "crop": [float(v) for v in panel.crop],
             }
             for pid, panel in project.panels.items()
         },
+        "shapes": [shape.to_dict() for shape in project.shapes],
     }
 
     try:
@@ -127,6 +134,17 @@ def save_project(project: Project, path: Path, assets_dir: Path) -> None:
     except Exception:
         tmp_path.unlink(missing_ok=True)
         raise
+
+
+def _load_shapes(raw) -> list[Shape]:
+    """Shapes from project.json; anything malformed is skipped."""
+    shapes: list[Shape] = []
+    for item in raw if isinstance(raw, list) else []:
+        try:
+            shapes.append(Shape.from_dict(item))
+        except (TypeError, ValueError):
+            continue
+    return shapes
 
 
 def _str_field(data: dict, key: str, default: str) -> str:
@@ -192,6 +210,14 @@ def load_project(path: Path, assets_dir: Path) -> Project:
                     if label_override is not None:
                         label_override = str(label_override)
                     hide_label = bool(pdata.get("hide_label", p_def.hide_label))
+                    fit = pdata.get("fit", p_def.fit)
+                    if fit not in ("contain", "stretch", "cover"):
+                        fit = p_def.fit
+                    try:
+                        crop = tuple(float(v) for v in pdata.get("crop", p_def.crop))
+                        crop = crop if len(crop) == 4 else p_def.crop
+                    except (TypeError, ValueError):
+                        crop = p_def.crop
 
                     code = ""
                     if kind == "code" and _is_plain_name(pid):
@@ -205,6 +231,8 @@ def load_project(path: Path, assets_dir: Path) -> Project:
                         image_name=image_name,
                         label_override=label_override,
                         hide_label=hide_label,
+                        fit=fit,
+                        crop=crop,
                     )
 
             assets_to_extract: list[tuple[str, str]] = []
@@ -238,6 +266,7 @@ def load_project(path: Path, assets_dir: Path) -> Project:
                 data_dir=_str_field(data, "data_dir", defaults.data_dir),
                 layout=layout_node,
                 panels=panels,
+                shapes=_load_shapes(data.get("shapes")),
             )
     except zipfile.BadZipFile as exc:
         raise ValueError("Not a Figure Studio file") from exc
