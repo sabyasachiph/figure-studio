@@ -431,3 +431,12 @@ caps/joins as given; Qt must fill with Qt.WindingFill to match. Unknown icon id:
   beam: Colour (fill), Opacity (%), Start width (mm), End width (mm), Outline colour (+ None).
   wave: Colour (stroke), Line width (pt), Amplitude (mm), Wavelength (mm), Dashed.
 - Copy/paste: ⌘C/⌘V (Ctrl on Windows) duplicates the selected shape offset by +3 mm, ⌘D duplicates; works for all shape kinds.
+- Exact names used by tests/test_gui_v3.py: `MainWindow.icon_library` (the panel widget) with `.search` (QLineEdit), `result_ids() -> list[str]`
+  (ids currently shown, library order), `set_category(category_id | None)`, `activate(icon_id)` (= click: add_icon at the centre of the visible
+  page area, or the page centre when the view is not shown), `licence_note() -> str`; `MainWindow.duplicate_shape(shape_id) -> str`;
+  `ShapeInspector` attributes `rotation` (QDoubleSpinBox, degrees), `flip` (check box, `clicked` signal), `opacity` (spin box, percent),
+  `beam_start`, `beam_end` (mm), `wave_amp`, `wave_len` (mm), plus `icon_main` / `icon_accent` colour controls.
+- Corner handles of an icon keep proportions using the LARGER of the two scale factors (the dragged corner's opposite corner stays fixed,
+  in the icon's rotated frame). Side handles stretch one dimension only. Minimum size 1 mm.
+- Shape defaults when created in the GUI: beam fill "#e8382f", opacity 0.45, stroke None, beam_start_mm 2, beam_end_mm 2;
+  wave stroke "#2ca02c", line_width_pt 1.0, wave_amp_mm 0.8, wave_len_mm 2.0.
