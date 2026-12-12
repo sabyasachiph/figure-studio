@@ -20,9 +20,14 @@ def find_claude() -> str | None:
     found = shutil.which("claude")
     if found:
         return found
-    local_bin = Path.home() / ".local" / "bin" / "claude"
-    if local_bin.is_file():
-        return str(local_bin)
+    home = Path.home()
+    candidates = [home / ".local" / "bin" / "claude", home / ".local" / "bin" / "claude.exe",
+                  home / ".claude" / "local" / "claude",
+                  Path(os.environ.get("APPDATA", home)) / "npm" / "claude.cmd",
+                  Path("/opt/homebrew/bin/claude"), Path("/usr/local/bin/claude")]
+    for candidate in candidates:
+        if candidate.is_file():
+            return str(candidate)
     return None
 
 
@@ -127,10 +132,10 @@ def ask_claude(
     if not exe:
         raise RuntimeError("Claude Code was not found. Is it installed?")
 
+    # The prompt goes through stdin: safe for long text and for Windows .cmd launchers.
     cmd = [
         exe,
         "-p",
-        prompt,
         "--output-format",
         "text",
         "--tools",
@@ -140,8 +145,11 @@ def ask_claude(
     try:
         proc = subprocess.run(
             cmd,
+            input=prompt,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
             cwd=cwd,
         )

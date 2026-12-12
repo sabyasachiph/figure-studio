@@ -6,7 +6,8 @@ from pathlib import Path
 
 from PySide6.QtWidgets import QFileDialog
 
-SSD = Path("/Volumes/PyEnv")
+from ..paths import cache_dir, config_dir
+
 ICON = Path(__file__).parents[1] / "resources" / "icon.png"
 
 
@@ -15,18 +16,14 @@ def no_prompts() -> bool:
 
 
 def session_folder() -> tempfile.TemporaryDirectory:
-    cache = os.environ.get("FIGSTUDIO_CACHE")
-    if not cache and SSD.exists():
-        cache = SSD / "tmp/figstudio-cache"
-    if cache:
-        Path(cache).mkdir(parents=True, exist_ok=True)
+    cache = cache_dir()
+    cache.mkdir(parents=True, exist_ok=True)
     return tempfile.TemporaryDirectory(prefix="figure-", dir=cache)
 
 
 class Settings:
     def __init__(self) -> None:
-        default = SSD / "config/figstudio" if SSD.exists() else Path.home() / ".figstudio"
-        self.path = Path(os.environ.get("FIGSTUDIO_CONFIG") or default) / "settings.json"
+        self.path = config_dir() / "settings.json"
         try:
             values = json.loads(self.path.read_text(encoding="utf-8"))
         except (OSError, ValueError):

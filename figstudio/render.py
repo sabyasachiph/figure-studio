@@ -21,9 +21,16 @@ class RenderResult:
 
 
 def default_python() -> str:
-    """Prefer the user's scientific environment when available."""
-    preferred = Path("/Volumes/PyEnv/venv/bin/python")
-    return str(preferred) if preferred.exists() else sys.executable
+    """Prefer the user's scientific environment when available, else this app's own Python."""
+    from .paths import MAIN_VENV_PYTHON
+    return str(MAIN_VENV_PYTHON) if MAIN_VENV_PYTHON.exists() else sys.executable
+
+
+def _command(python: str, runner: Path, job: Path) -> list:
+    """The packaged app has no separate python: it runs panel jobs itself (see __main__)."""
+    if getattr(sys, "frozen", False) and python == sys.executable:
+        return [python, "--run-panel", job]
+    return [python, runner, job]
 
 
 def _error_message(stderr: str) -> str:
@@ -67,7 +74,7 @@ def render_code_panel(
 
     try:
         result = subprocess.run(
-            [python, runner, job_path.absolute()],
+            _command(python, runner, job_path.absolute()),
             cwd=out_dir,
             capture_output=True,
             timeout=timeout,

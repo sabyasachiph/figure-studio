@@ -44,10 +44,11 @@ def fake_claude(tmp_path, body):
 
 
 def test_ask_claude_success(tmp_path):
-    c = fake_claude(tmp_path, 'echo "$@" > "%s/args"\nprintf "Here\\n\\140\\140\\140python\\nx=1\\n\\140\\140\\140\\n"\n' % tmp_path)
+    c = fake_claude(tmp_path, 'echo "$@" > "%s/args"\ncat > "%s/stdin"\nprintf "Here\\n\\140\\140\\140python\\nx=1\\n\\140\\140\\140\\n"\n' % (tmp_path, tmp_path))
     assert A.ask_claude("hello", claude=c) == "x=1"
     args = (tmp_path / "args").read_text()
-    assert "-p hello" in args and "--tools Read" in args and "--no-session-persistence" in args
+    assert (tmp_path / "stdin").read_text() == "hello"
+    assert "-p" in args and "--tools Read" in args and "--no-session-persistence" in args
 
 
 def test_ask_claude_errors(tmp_path):
