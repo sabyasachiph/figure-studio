@@ -235,3 +235,71 @@ def ask_claude(prompt: str, claude: str | None = None, timeout: float = 300.0, c
     # ("Claude Code was not found. Is it installed?"), timeout ("Claude did not answer within N s."),
     # non-zero exit ("Claude Code failed: <last stderr line>").
 ```
+
+---------------------------------------------------------------------------------------------------
+## GUI (figstudio/gui/*, figstudio/__main__.py)
+
+Environment variables (set by the launcher; tests set them too):
+- `FIGSTUDIO_CONFIG`: folder for the settings JSON (`settings.json`). NEVER use QSettings / ~/Library/Preferences.
+  Default when unset: `/Volumes/PyEnv/config/figstudio` if `/Volumes/PyEnv` exists, else `~/.figstudio`.
+- `FIGSTUDIO_CACHE`: folder for per-session temp files (assets, renders). Default `/Volumes/PyEnv/tmp/figstudio-cache` or a tempfile dir.
+  Each window uses its own sub-folder, removed on close.
+- `FIGSTUDIO_CLAUDE`: path to the claude executable (default `claude_assist.find_claude()`).
+- `FIGSTUDIO_NO_PROMPTS=1`: never show modal dialogs (unsaved-changes prompt, message boxes): tests run offscreen and would hang.
+
+`python -m figstudio` -> `figstudio.gui.app.main()`: QApplication (app name "Figure Studio", window icon from
+`figstudio/resources/icon.png` if present), MainWindow, optional first CLI arg = a .figstudio file to open.
+
+### MainWindow(QMainWindow) (`figstudio/gui/main_window.py`), constructor `MainWindow(python: str | None = None)`
+Public attributes: `project: Project`, `canvas: PageCanvas`, `inspector: PanelInspector`, `assets_dir: Path`, `render_dir: Path`,
+`selected: str | None`, `previews: dict[str, Path]` (panel id -> latest preview PNG), `results: dict[str, RenderResult]`.
+Public methods (the GUI calls the same methods; tests call them directly):
+- `new_project(template: str = "1 × 2")`
+- `open_project(path)` / `save_project(path)`; window title "<file name> - Figure Studio" with a leading "• " when modified.
+- `apply_template(name)`: existing panels keep content, placed in reading order into the template's slots; extra empty slots added.
+- `add_panel() -> str` (layout.add_panel, new id "p<k>"), `remove_panel(panel_id)`.
+- `select_panel(panel_id)`: canvas highlight + inspector shows that panel.
+- `set_panel_code(panel_id, code)`: kind "code".
+- `render_panel(panel_id, wait: bool = False)`: renders a code panel at its current rect size with styles.rcparams(project font) in a
+  background thread (QThreadPool / QRunnable or QThread) using render.render_code_panel(python=self.python or project.python_path or default),
+  workdir=project.data_dir or None; on finish stores results/previews and refreshes canvas + inspector status. `wait=True`: block until done (for tests).
+- `render_all(wait=False)`: every code panel. Code panels re-render automatically (debounced ~500 ms) when their rect size changes
+  (template, divider drag, drop, page size, gap) or font settings change.
+- `set_panel_image(panel_id, path)`: copies the file into assets_dir (unique name), kind "image", preview = the image (PDF -> first page rendered to PNG).
+- `set_page(width_mm=None, height_mm=None, gap_mm=None, preset=None)`, `set_font(preset=None, size_pt=None)`, `set_label_style(LabelStyle)`.
+- `set_panel_label(panel_id, override: str | None, hide: bool)`.
+- `ask_claude(panel_id, request: str, look_at_render: bool = True, wait: bool = False)`: background thread; builds the prompt with
+  claude_assist.build_prompt (current code, rect size, font preset, project data files list `self.data_files`, last error, preview png if
+  look_at_render and it exists), runs claude_assist.ask_claude, then puts the code into the editor (undoable) and renders it. Errors -> shown in inspector status.
+- `export(path, dpi: int = 600) -> Path`: renders anything stale first (synchronously), composes the PDF via compose.compose_pdf
+  (placements in reading order with labels from project.labels_for; empty panels skipped), then for .png/.tif/.tiff export_raster.
+  For .pdf also returns the pdf. `export_for_overleaf(path) -> str`: export PDF + returns the LaTeX snippet and puts it on the clipboard.
+- `data_files: list[str]` data files shown to Claude (inspector has Add/Remove).
+
+### PageCanvas(QGraphicsView) (`figstudio/gui/canvas.py`)
+Draws the page (white, shadow) scaled to fit, each panel: preview image (code: stretched to rect, it already has the exact aspect;
+image: contain), empty panels as a light dashed box with centred hint text "Empty panel. Click, then choose Python code or Image →",
+labels at their positions in the label font, selection outline (accent colour). Gaps between panels are draggable (cursor SplitH/SplitV).
+Signals: `panel_selected(str)`, `layout_changed()`.
+Mouse: click selects; dragging a panel shows a translucent drop indicator over the target: centre half -> "swap" (whole target highlighted),
+edge zones -> half of the target on that side highlighted; release applies layout.swap / layout.move. Dragging a gap applies layout.drag_divider.
+Public methods used by tests (and by the mouse code): `drop_panel(src_id, target_id, zone)` with zone in {"center","left","right","top","bottom"},
+`drag_divider_by(path, index, delta_mm)`, `panel_at(x_mm, y_mm) -> str | None`, `zone_at(panel_id, x_mm, y_mm) -> str`
+(centre half by width/height -> "center", otherwise the nearest edge), `refresh()`. The canvas edits `window.project.layout`
+through a reference to the project and emits layout_changed.
+
+### PanelInspector(QWidget) (`figstudio/gui/inspector.py`)
+For the selected panel: kind selector ("Empty", "Python code", "Image"); label override + "Hide label";
+Code page: `editor` (QPlainTextEdit, monospace, Python syntax highlighting, Tab inserts 4 spaces), buttons "Run (⌘↵)" (Cmd+Return shortcut),
+"Paste code", "Open .py file…", "Copy code"; an "Ask Claude" box: `claude_request` QPlainTextEdit (placeholder e.g. "Describe the plot you
+want, e.g. Plot column 2 vs column 1 of data.csv as red dots with a linear fit"), `claude_button`, checkbox "Let Claude look at the current
+result", data-file list with Add/Remove; `status` label (green "Rendered in 1.2 s" / red error) and a collapsible log.
+Image page: "Choose image…" (PNG, JPG, TIFF, PDF), file name, small preview.
+No panel selected: hint text. Plain-language texts throughout (the user is not a programmer).
+
+### Menus / toolbar (macOS conventions, Cmd shortcuts)
+File: New (⌘N, asks template), Open… (⌘O), Save (⌘S), Save As… (⇧⌘S), Export for Word (PNG 600 dpi)…, Export for Word (TIFF 600 dpi)…,
+Export for Overleaf (PDF + LaTeX)… (shows the snippet, says it is on the clipboard), Settings… (interpreter for code panels, data folder).
+Layout: every template; Add panel; Remove selected panel. A toolbar with the most used actions (icons from QStyle standard icons ok).
+Page settings bar (top or left dock): page preset combo (+ "Custom"), width, height, gap (mm spin boxes), font preset, font size,
+label format, label bold, label size. Closing with unsaved changes asks Save / Don't Save / Cancel.

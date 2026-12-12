@@ -1,0 +1,90 @@
+"""Launch the standalone panel renderer and collect its output."""
+
+import errno
+import json
+import re
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass
+class RenderResult:
+    """Panel files on success, with diagnostics from the interpreter."""
+
+    ok: bool
+    pdf_path: Path | None
+    png_path: Path | None
+    log: str
+    error: str
+
+
+def default_python() -> str:
+    """Prefer the user's scientific environment when available."""
+    preferred = Path("/Volumes/PyEnv/venv/bin/python")
+    return str(preferred) if preferred.exists() else sys.executable
+
+
+def _error_message(stderr: str) -> str:
+    """Find the final exception even if warnings follow the traceback."""
+    lines = [line.strip() for line in stderr.splitlines() if line.strip()]
+    for line in reversed(lines):
+        if re.match(r"^(?:\w+\.)*\w*Error:", line):
+            return line
+    return lines[-1] if lines else "The panel renderer did not produce both files."
+
+
+def render_code_panel(
+    code: str,
+    width_mm: float,
+    height_mm: float,
+    rc: dict,
+    out_dir: Path,
+    python: str | None = None,
+    workdir: str | None = None,
+    timeout: float = 120.0,
+    name: str = "panel",
+) -> RenderResult:
+    """Write a panel job and run it in a separate Python process."""
+    python = python or default_python()
+    runner = Path(__file__).with_name("runner.py").absolute()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    job_path = out_dir / f"{name}.job.json"
+    pdf = out_dir / f"{name}.pdf"
+    png = out_dir / f"{name}.png"
+    job = {
+        "code": code,
+        "width_mm": width_mm,
+        "height_mm": height_mm,
+        "rc": rc,
+        "out_pdf": str(pdf.absolute()),
+        "out_png": str(png.absolute()),
+        "preview_dpi": 150,
+        "workdir": str(Path(workdir).absolute()) if workdir else None,
+    }
+    job_path.write_text(json.dumps(job), encoding="utf-8")
+
+    try:
+        result = subprocess.run(
+            [python, runner, job_path.absolute()],
+            cwd=out_dir,
+            capture_output=True,
+            timeout=timeout,
+        )
+    except subprocess.TimeoutExpired as exc:
+        # subprocess.run kills and waits for its child before raising.
+        log = (exc.stdout or b"") + (exc.stderr or b"")
+        error = f"Timed out after {int(timeout)} s"
+        return RenderResult(False, None, None, log.decode(errors="replace"), error)
+    except OSError as exc:
+        if exc.errno in (errno.ENOENT, errno.ENOTDIR, errno.EACCES, errno.ENOEXEC, errno.EISDIR):
+            return RenderResult(False, None, None, "", f"Python not found: {python}")
+        return RenderResult(False, None, None, "", f"Could not start Python: {exc}")
+
+    stdout = result.stdout.decode(errors="replace")
+    stderr = result.stderr.decode(errors="replace")
+    log = stdout + stderr
+    if result.returncode == 0 and pdf.is_file() and png.is_file():
+        return RenderResult(True, pdf, png, log, "")
+    return RenderResult(False, None, None, log, _error_message(stderr))
