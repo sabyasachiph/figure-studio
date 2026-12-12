@@ -22,6 +22,10 @@ user is not a programmer (one-click launchers, plain language); never use osascr
 | App icon wrapper (AppleScript applet, custom icon) | .../Mac Launchers/Figure Studio.app |
 | Worker job folders (Codex/agy) | /Volumes/PyEnv/tmp/figstudio-jobs (layout, render_compose, claude_assist, project, icon, gui) |
 | Test temp | /Volumes/PyEnv/tmp/figstudio-pytest and /Volumes/PyEnv/tmp/fs-* |
+| **Packaged app for the user (v0.2)**: Mac app (exFAT copy, ~1.9 GB on disk due to 1 MB clusters), Windows zip, user guide | /Volumes/Extreme SSD/Figure Studio/ (Figure Studio.app, For Windows/, User guide.txt) |
+| Packaged app's own data (settings, cache, matplotlib font cache) | /Volumes/Extreme SSD/Figure Studio/Figure Studio data (when run from the SSD; from /Applications: ~/Library/Application Support/Figure Studio) |
+| Mac build area (APFS; normal symlinked bundle) | /Volumes/PyEnv/tmp/figstudio-build |
+| Packaging sources | packaging/mac/FigureStudio.spec, packaging/windows/*, tools/build_mac.py, tools/make_windows_zip.py, tools/make_ico.py |
 | User figures / .figstudio files | wherever the user saved them: never delete without asking |
 (.../Mac Launchers = /Volumes/Extreme SSD/Python GUIs for analysis/Mac Launchers)
 
@@ -35,3 +39,10 @@ Quit the app; delete the rows above except user figures (rm -rf the env, config,
 - 2026-12-12: v0.1 built. Workers: Codex (layout, render/compose, GUI), agy (claude_assist, project, icon); Claude: spec, tests, styles, reviews,
   lossless image embedding fix, macOS menu-bar name, launcher/.app. 84 tests pass. Live `claude -p` call verified (~10 s). Real launch via the .app verified.
   Not verified: menu-bar name change (no accessibility permission to check), native file dialogs by hand.
+- 2026-12-12 v0.2: image fit (contain/stretch/cover) + crop (core: Claude; GUI: Codex), shapes/text boxes (core Claude, GUI Codex),
+  PowerPoint export (append slide), packaged Mac app + Windows installer zip (agy), cross-platform paths (figstudio/paths.py), Finder file open.
+  Gotchas found in real launch tests: (1) exFAT gets '._*' AppleDouble files from codesign xattrs -> matplotlib crashes reading
+  '._*.mplstyle': build_mac.py deletes them, __main__ also removes them from stylelib at start; strict codesign verify of the exFAT copy
+  then fails for data files (expected; app launches fine). (2) PyInstaller's matplotlib runtime hook sets MPLCONFIGDIR to a temp dir:
+  __main__ overrides it (render went 7.8 s -> 0.4 s). 106 tests pass. Windows package NOT tested on a real PC; wheels verified to exist (win_amd64, cp313).
+  To rebuild: python tools/build_mac.py, then mv dist/mac-exfat/Figure Studio.app to /Volumes/Extreme SSD/Figure Studio/; python tools/make_windows_zip.py.

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "packaging" / "mac" / "FigureStudio.spec"
 BUILD_ROOT = Path("/Volumes/PyEnv/tmp/figstudio-build")
 WORK_DIR = BUILD_ROOT / "work"
-SPEC_DIST_DIR = ROOT / "dist" / "mac"
+SPEC_DIST_DIR = BUILD_ROOT / "dist-mac"  # APFS: the normal bundle has symlinks, exFAT cannot hold them
 EXFAT_DIST_DIR = ROOT / "dist" / "mac-exfat"
 APP_NAME = "Figure Studio.app"
 
@@ -86,6 +86,14 @@ def make_exfat_copy(mac_app: Path, exfat_app: Path) -> None:
 
     subprocess.run(["codesign", "--force", "--deep", "-s", "-", str(exfat_app)], check=True)
     subprocess.run(["codesign", "--verify", "--deep", "--strict", str(exfat_app)], check=True)
+    # On exFAT, macOS stores extended attributes (codesign seals of data files) as hidden "._name" files.
+    # matplotlib reads every *.mplstyle, including "._x.mplstyle", and crashes; remove them all.
+    # (The executables keep their embedded signatures; only the strict seal check of data files is lost.)
+    removed = 0
+    for junk in exfat_app.rglob("._*"):
+        junk.unlink()
+        removed += 1
+    print(f"Removed {removed} AppleDouble '._' files from the exFAT copy")
 
 
 def build() -> tuple[Path, Path]:

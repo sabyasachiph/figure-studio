@@ -1,26 +1,44 @@
 # Figure Studio
 
-Make multi-panel figures for your thesis (Word) and papers (Word or Overleaf).
+Make multi-panel figures for your thesis (Word), papers (Word or Overleaf) and talks (PowerPoint).
 
-## Start
-Double-click **Figure Studio** in `Extreme SSD/Python GUIs for analysis/Mac Launchers/` (drag it to the Dock to keep it there).
-The SSD must be plugged in and unlocked.
+## Install and start
+
+**Mac:** the app is `Figure Studio.app` in the folder `Extreme SSD/Figure Studio/`. Double-click it.
+- Keep it in the Dock: drag the app onto the Dock.
+- Install it on the Mac later (optional): drag `Figure Studio.app` into the Applications folder. It then works without the SSD.
+- The first time, macOS may say it can't check the app: right-click the app, choose **Open**, then **Open** again.
+
+**Windows:** in `Figure Studio/For Windows/`, copy the zip to the Windows PC, right-click it, choose **Extract All…**, open the extracted folder and
+double-click **Install Figure Studio** (needs internet once, about 500 MB, no administrator rights). Then start it from the Desktop or Start menu.
+`Uninstall Figure Studio` removes it again. See `READ ME FIRST (Windows).txt` in the zip.
 
 ## Make a figure
-1. **Page**: in the top bar pick the page size (thesis 160 mm, journal single 85 mm, 1.5 column 120 mm, double 180 mm, or type your own width/height)
-   and the **Plot font** that matches your document: *Word: Arial*, *Word: Times New Roman*, or *LaTeX: Computer Modern*.
-2. **Layout**: choose a template from **Layout**. Add or remove panels with **Add panel** / **Remove**.
+1. **Page**: in the top bar pick the page size (thesis 160 mm, journal 85 / 120 / 180 mm, or your own width and height)
+   and the **Figure font** that matches your document: *Word: Arial*, *Word: Times New Roman* or *LaTeX: Computer Modern*.
+2. **Layout**: choose a template from **Layout**. **Add panel** / **Remove** add or remove panels.
 3. **Fill a panel**: click it, then on the right choose **Content**:
-   - **Python code**: type or paste matplotlib code, or open a `.py` file, then **Run** (⌘↵).
-     Don't set the figure size or fonts; the app does that so all panels match. `FIG_SIZE` holds the panel size if you need it.
+   - **Python code**: type or paste matplotlib code, or open a `.py` file, then **Run** (⌘↵ / Ctrl+Enter).
+     Don't set the figure size or fonts: the app does that so all panels match.
    - **Ask Claude**: describe the plot (e.g. "plot column 2 vs column 1 of data.csv as red dots with a linear fit"), add your data files,
-     click **Ask Claude**. The code appears in the editor; change it as you like. Tick "Let Claude look at the current result" to have it fix what it sees.
-   - **Image**: choose a PNG, JPG, TIFF or PDF of an already-made plot or a microscope image. It is never stretched.
-4. **Rearrange**: drag a panel onto another panel's centre to swap them, or onto an edge to put it on that side. Drag the gaps between panels to resize.
-   Labels a), b), c) follow automatically. Change their style in **Panel labels**; per panel you can type your own label or hide it.
-5. **Export**:
-   - **For Word**: PNG or TIFF at 600 dpi. Insert it in Word and set its width to the page size you chose.
+     click **Ask Claude**. The code appears in the editor; change it as you like. Needs Claude Code installed and signed in on that computer.
+   - **Image**: choose a PNG, JPG, TIFF or PDF (an already-made plot, a microscope image…).
+4. **Stretch and crop images**: with an image panel selected, choose **Fit**:
+   *Keep proportions* (default), *Stretch to fill* (fills the panel, changes proportions) or *Fill and crop* (fills the panel, trims the overflow).
+   **Crop…** lets you drag the edges to keep only part of the image; **Done** to finish, **Reset crop** to undo. Your original file is never changed.
+   Note: some journals do not allow stretched micrographs.
+5. **Rearrange**: drag a panel onto another panel's centre to swap them, or onto an edge to put it on that side. Drag the gaps between panels to resize.
+   Labels a), b), c) follow automatically; change their style in **Panel labels**, or per panel type your own label or hide it.
+6. **Shapes and text**: the tool strip above the page has **Box, Ellipse, Line, Arrow, Text**. Pick a tool and drag on the page
+   (hold Shift for squares, circles and straight lines). Click a shape to select it: drag to move, drag the small handles to resize,
+   Delete to remove, double-click a text box to edit its text. Colours, fill, line width, dashes and text size are on the right.
+   *Bring forward / Send backward* change which shape is on top.
+7. **Export** (blue button, top right):
+   - **For Word**: PNG or TIFF at 600 dpi. In Word, set the picture width to your page size.
    - **For Overleaf**: a PDF (sharp at any zoom). The LaTeX lines to include it are copied to the clipboard: paste them in your .tex file and upload the PDF.
-6. **Save** (⌘S) keeps everything (layout, code, images) in one `.figstudio` file so you can change the figure later.
+   - **To PowerPoint**: choose an existing presentation (the figure is added as a new last slide, in that file's design) or type a new name.
+     Close the file in PowerPoint first.
+8. **Save** (⌘S / Ctrl+S) keeps everything (layout, code, images, shapes) in one `.figstudio` file; double-click it later to continue.
 
-Code panels run in your main Python environment (`/Volumes/PyEnv/venv`), so your own packages work. Change this in File > Settings.
+Code panels use your own Python (the main environment on the SSD) when it is there, so your packages work; otherwise the app's
+built-in Python with numpy and matplotlib. Change it in **File > Settings**.
