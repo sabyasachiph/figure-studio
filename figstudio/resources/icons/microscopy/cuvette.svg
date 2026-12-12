@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 100">
+  <title>Cuvette</title>
+  <path d="M3 30 L33 30 L33 98 L3 98 Z" fill="#6aa9e9" opacity="0.75" class="fill-main" stroke="none"/>
+  <path d="M33 30 L43 22 L43 90 L33 98 Z" fill="#456e97" opacity="0.75" class="fill-main-dark" stroke="none"/>
+  <path d="M3 30 L13 22 L43 22 L33 30 Z" fill="#add0f3" opacity="0.85" class="fill-main-light" stroke="none"/>
+  <path d="M3 12 L33 12 L33 98 L3 98 Z" fill="#e1f1f8" opacity="0.35" stroke="#7fa9bd" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M33 12 L43 4 L43 90 L33 98 Z" fill="#a9d0e2" opacity="0.35" stroke="#7fa9bd" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M3 12 L13 4 L43 4 L33 12 Z" fill="#e1f1f8" opacity="0.6" stroke="#7fa9bd" stroke-width="1.2" stroke-linejoin="round"/>
+  <rect x="6" y="15" width="3" height="78" rx="1.5" fill="white" opacity="0.6"/>
+</svg>

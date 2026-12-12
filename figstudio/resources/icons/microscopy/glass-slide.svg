@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 30">
+  <title>Glass slide</title>
+  <path d="M2 22 L22 2 L98 2 L78 22 Z" fill="#e1f1f8" opacity="0.9" stroke="#7fa9bd" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M2 22 L78 22 L78 28 L2 28 Z" fill="#a9d0e2" opacity="0.9" stroke="#7fa9bd" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M78 22 L98 2 L98 8 L78 28 Z" fill="#8fbfd5" opacity="0.9" stroke="#7fa9bd" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M3 21.5 L22.5 3 L44 3 L24 21.5 Z" fill="white" opacity="0.85"/>
+  <path d="M20.0 10.0 L43.800000000000004 10.0" stroke="white" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 100">
+  <title>Diffraction grating</title>
+  <rect x="11" y="2" width="16" height="96" rx="1" fill="#5a6166" stroke="#1f2326" stroke-width="1"/>
+  <path d="M12 2 L6 7 L12 8 L6 13 L12 14 L6 19 L12 20 L6 25 L12 26 L6 31 L12 32 L6 37 L12 38 L6 43 L12 44 L6 49 L12 50 L6 55 L12 56 L6 61 L12 62 L6 67 L12 68 L6 73 L12 74 L6 79 L12 80 L6 85 L12 86 L6 91 L12 92 L12 98 Z" fill="#d9dde1" stroke="#8d949b" stroke-width="0.8" stroke-linejoin="round"/>
+  <rect x="13.5" y="5" width="2" height="88" fill="white" opacity="0.2"/>
+</svg>

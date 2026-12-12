@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60">
+  <title>LED</title>
+  <g stroke="#8d949b" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="24" x2="30" y2="24"/><line x1="10" y1="36" x2="30" y2="36"/></g>
+  <rect x="28" y="13" width="5" height="34" rx="1" fill="#2ca02c" class="fill-main stroke-main-dark" stroke="#1d681d" stroke-width="1"/>
+  <path d="M33 17 L64 17 C83 17 94 23 94 30 C94 37 83 43 64 43 L33 43 Z" fill="#8bcb8b" opacity="0.85" class="fill-main-light stroke-main-dark" stroke="#1d681d" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M34 25 L52 25 L55 29 L34 29 Z" fill="#8d949b"/>
+  <path d="M34 32 L50 32 L50 35 L34 35 Z" fill="#8d949b"/>
+  <path d="M66 21 C80 21 88 25 89 29 C84 26 76 24 66 24 Z" fill="white" opacity="0.6"/>
+</svg>

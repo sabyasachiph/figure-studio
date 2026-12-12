@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60">
+  <title>Optical fibre</title>
+  <path d="M12 52 C22 52 26 50 30 44" fill="none" stroke="#9d7e00" class="stroke-main-dark" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M12 52 C22 52 26 50 30 44" fill="none" stroke="#f2c200" class="stroke-main" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M88 52 C78 52 74 50 70 44" fill="none" stroke="#9d7e00" class="stroke-main-dark" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M88 52 C78 52 74 50 70 44" fill="none" stroke="#f2c200" class="stroke-main" stroke-width="2.6" stroke-linecap="round"/>
+  <ellipse cx="38" cy="30" rx="13" ry="21" fill="none" stroke="#9d7e00" class="stroke-main-dark" stroke-width="4.2"/><ellipse cx="38" cy="30" rx="13" ry="21" fill="none" stroke="#f2c200" class="stroke-main" stroke-width="2.6"/>
+  <ellipse cx="50" cy="30" rx="13" ry="21" fill="none" stroke="#9d7e00" class="stroke-main-dark" stroke-width="4.2"/><ellipse cx="50" cy="30" rx="13" ry="21" fill="none" stroke="#f2c200" class="stroke-main" stroke-width="2.6"/>
+  <ellipse cx="62" cy="30" rx="13" ry="21" fill="none" stroke="#9d7e00" class="stroke-main-dark" stroke-width="4.2"/><ellipse cx="62" cy="30" rx="13" ry="21" fill="none" stroke="#f2c200" class="stroke-main" stroke-width="2.6"/>
+  <rect x="2" y="47" width="11" height="10" rx="1.5" fill="#b8bec4" stroke="#8d949b" stroke-width="1"/>
+  <rect x="0.5" y="50" width="2" height="4" fill="#8d949b"/>
+  <rect x="87" y="47" width="11" height="10" rx="1.5" fill="#b8bec4" stroke="#8d949b" stroke-width="1"/>
+  <rect x="97.5" y="50" width="2" height="4" fill="#8d949b"/>
+</svg>

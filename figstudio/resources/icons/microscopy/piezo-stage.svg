@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40">
+  <title>Piezo stage</title>
+  <rect x="4" y="12" width="80" height="22" rx="2" fill="#2f3437" stroke="#1f2326" stroke-width="1.2"/>
+  <path d="M4 12 L14 4 L94 4 L84 12 Z" fill="#5a6166" stroke="#1f2326" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M84 12 L94 4 L94 26 L84 34 Z" fill="#1f2326" stroke="#1f2326" stroke-width="1.2" stroke-linejoin="round"/>
+  <ellipse cx="49" cy="8" rx="16" ry="3" fill="#1f2326"/>
+  <rect x="8" y="16" width="18" height="14" fill="#1f2326"/>
+  <rect x="9" y="17.0" width="16" height="1.4" fill="#c79a5b"/>
+  <rect x="9" y="19.4" width="16" height="1.4" fill="#c79a5b"/>
+  <rect x="9" y="21.8" width="16" height="1.4" fill="#c79a5b"/>
+  <rect x="9" y="24.2" width="16" height="1.4" fill="#c79a5b"/>
+  <rect x="9" y="26.6" width="16" height="1.4" fill="#c79a5b"/>
+  <path d="M84 26 C92 30 92 36 98 37" fill="none" stroke="#2f3437" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

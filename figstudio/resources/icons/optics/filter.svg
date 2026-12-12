@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 100">
+  <title>Filter</title>
+  <ellipse cx="21.5" cy="50" rx="16" ry="47" fill="#1f2326"/>
+  <ellipse cx="20" cy="50" rx="16" ry="47" fill="#2f3437" stroke="#1f2326" stroke-width="1.2"/>
+  <ellipse cx="19" cy="24.15" rx="5.6" ry="11.75" fill="white" opacity="0.18"/>
+  <ellipse cx="20" cy="50" rx="11.5" ry="41" fill="#2ca02c" opacity="0.8" class="fill-main stroke-main-dark" stroke="#1d681d" stroke-width="0.8"/>
+  <ellipse cx="17" cy="30" rx="3" ry="14" fill="white" opacity="0.45"/>
+</svg>

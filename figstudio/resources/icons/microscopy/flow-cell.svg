@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 46">
+  <title>Flow cell</title>
+  <path d="M2 36 L22 16 L98 16 L78 36 Z" fill="#e1f1f8" opacity="0.9" stroke="#7fa9bd" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M2 36 L78 36 L78 41 L2 41 Z" fill="#a9d0e2" opacity="0.9" stroke="#7fa9bd" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M78 36 L98 16 L98 21 L78 41 Z" fill="#8fbfd5" opacity="0.9" stroke="#7fa9bd" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M20.0 24.0 L43.800000000000004 24.0" stroke="white" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+  <path d="M20 30 L30 20 L72 20 L62 30 Z" fill="#9bcced" opacity="0.85" class="fill-main-light stroke-main" stroke="#4aa3df" stroke-width="0.8" stroke-linejoin="round"/>
+  <rect x="20" y="10" width="7" height="17" rx="1" fill="#f2f2f2" stroke="#8d949b" stroke-width="1"/>
+  <rect x="63" y="5" width="7" height="17" rx="1" fill="#f2f2f2" stroke="#8d949b" stroke-width="1"/>
+  <path d="M23.5 10 C23.5 2 10 4 4 2" fill="none" stroke="#4aa3df" class="stroke-main" stroke-width="2" stroke-linecap="round"/>
+  <path d="M66.5 5 C66.5 1 82 3 96 2" fill="none" stroke="#4aa3df" class="stroke-main" stroke-width="2" stroke-linecap="round"/>
+</svg>

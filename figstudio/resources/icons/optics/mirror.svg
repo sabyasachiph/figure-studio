@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 100">
+  <title>Mirror</title>
+  <rect x="7" y="2" width="13" height="96" rx="1" fill="#5a6166" stroke="#1f2326" stroke-width="1"/>
+  <line x1="9" y1="14" x2="19" y2="4" stroke="#8d949b" stroke-width="0.9"/>
+  <line x1="9" y1="21" x2="19" y2="11" stroke="#8d949b" stroke-width="0.9"/>
+  <line x1="9" y1="28" x2="19" y2="18" stroke="#8d949b" stroke-width="0.9"/>
+  <line x1="9" y1="35" x2="19" y2="25" stroke="#8d949b" stroke-width="0.9"/>
+  <line x1="9" y1="42" x2="19" y2="32" stroke="#8d949b" stroke-width="0.9"/>
+  <line x1="9" y1="49" x2="19" y2="39" stroke="#8d949b" stroke-width="0.9"/>
+  <line x1="9" y1="56" x2="19" y2="46" stroke="#8d949b" stroke-width="0.9"/>
+  <line x1="9" y1="63" x2="19" y2="53" stroke="#8d949b" stroke-width="0.9"/>
+  <line x1="9" y1="70" x2="19" y2="60" stroke="#8d949b" stroke-width="0.9"/>
+  <line x1="9" y1="77" x2="19" y2="67" stroke="#8d949b" stroke-width="0.9"/>
+  <line x1="9" y1="84" x2="19" y2="74" stroke="#8d949b" stroke-width="0.9"/>
+  <line x1="9" y1="91" x2="19" y2="81" stroke="#8d949b" stroke-width="0.9"/>
+  <line x1="9" y1="98" x2="19" y2="88" stroke="#8d949b" stroke-width="0.9"/>
+  <rect x="3" y="2" width="4.5" height="96" fill="#e3e7ea" stroke="#8d949b" stroke-width="1"/>
+  <rect x="4" y="5" width="1.4" height="40" fill="white"/>
+</svg>

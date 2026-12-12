@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 24">
+  <title>Coverslip</title>
+  <path d="M2 20 L20 2 L98 2 L80 20 Z" fill="#e1f1f8" opacity="0.9" stroke="#7fa9bd" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M2 20 L80 20 L80 22.5 L2 22.5 Z" fill="#a9d0e2" opacity="0.9" stroke="#7fa9bd" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M80 20 L98 2 L98 4.5 L80 22.5 Z" fill="#8fbfd5" opacity="0.9" stroke="#7fa9bd" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M18.799999999999997 9.2 L44.900000000000006 9.2" stroke="white" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+</svg>

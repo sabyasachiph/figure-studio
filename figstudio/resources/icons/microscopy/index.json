@@ -1,3 +1,14 @@
 [
-  {"name": "objective", "title": "Objective", "keywords": ["microscope objective", "air", "dry", "lens"], "main": "#2a7fd4", "accent": null, "width_mm": 8}
+  {"name": "objective", "title": "Objective", "keywords": ["microscope objective", "air", "dry", "lens"], "main": "#2a7fd4", "accent": null, "width_mm": 8},
+  {"name": "objective-oil", "title": "Oil immersion objective", "keywords": ["objective", "oil immersion", "high na", "100x", "60x", "tirf"], "main": "#2a7fd4", "accent": null, "width_mm": 8},
+  {"name": "inverted-microscope", "title": "Inverted microscope", "keywords": ["inverted microscope", "widefield", "fluorescence microscope", "tirf", "microscope body"], "main": null, "accent": null, "width_mm": 30},
+  {"name": "coverslip", "title": "Coverslip", "keywords": ["coverslip", "cover glass", "glass", "#1.5", "substrate"], "main": null, "accent": null, "width_mm": 20},
+  {"name": "glass-slide", "title": "Glass slide", "keywords": ["microscope slide", "glass slide", "glass", "substrate"], "main": null, "accent": null, "width_mm": 25},
+  {"name": "oil-drop", "title": "Immersion oil drop", "keywords": ["immersion oil", "oil", "water", "drop", "droplet", "index matching"], "main": "#f2d27a", "accent": null, "width_mm": 6},
+  {"name": "flow-cell", "title": "Flow cell", "keywords": ["flow cell", "microfluidic", "channel", "sample chamber", "chip"], "main": "#4aa3df", "accent": null, "width_mm": 20},
+  {"name": "xy-stage", "title": "Translation stage", "keywords": ["xy stage", "translation stage", "micrometer", "sample stage", "positioner"], "main": null, "accent": null, "width_mm": 20},
+  {"name": "piezo-stage", "title": "Piezo stage", "keywords": ["piezo", "nanopositioner", "z stage", "scanner", "nanopositioning"], "main": null, "accent": null, "width_mm": 18},
+  {"name": "petri-dish", "title": "Petri dish", "keywords": ["petri dish", "dish", "culture", "glass bottom dish", "medium"], "main": "#f4a6b6", "accent": null, "width_mm": 18},
+  {"name": "cuvette", "title": "Cuvette", "keywords": ["cuvette", "cell", "absorption", "spectroscopy", "quartz cell", "solution"], "main": "#6aa9e9", "accent": null, "width_mm": 6},
+  {"name": "condenser", "title": "Condenser", "keywords": ["condenser", "brightfield", "kohler", "illumination", "darkfield condenser"], "main": null, "accent": null, "width_mm": 10}
 ]

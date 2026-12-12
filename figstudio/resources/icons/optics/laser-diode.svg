@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60">
+  <title>Laser diode</title>
+  <g stroke="#8d949b" stroke-width="1.6" stroke-linecap="round"><line x1="4" y1="22" x2="36" y2="22"/><line x1="4" y1="30" x2="36" y2="30"/><line x1="4" y1="38" x2="36" y2="38"/></g>
+  <rect x="35" y="8" width="7" height="44" rx="1" fill="#b8bec4" stroke="#8d949b" stroke-width="1"/>
+  <rect x="42" y="14" width="38" height="32" rx="3" fill="#b8bec4" stroke="#8d949b" stroke-width="1"/>
+  <rect x="44" y="16" width="34" height="6" rx="2" fill="#e3e7ea"/>
+  <rect x="42" y="38" width="38" height="8" rx="3" fill="#8d949b" opacity="0.6"/>
+  <rect x="80" y="22" width="5" height="16" rx="1" fill="#b8bec4" stroke="#8d949b" stroke-width="1"/>
+  <rect x="85" y="25" width="3" height="10" fill="#f2928d" class="fill-main-light stroke-main" stroke="#e8382f" stroke-width="0.6"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 89">
+  <title>Prism</title>
+  <polygon points="50,3 97,85 3,85" fill="#cfe8f3" opacity="0.85" stroke="#7fa9bd" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="50,3 97,85 72,85" fill="#9cc7da" opacity="0.55"/>
+  <polygon points="47,12 50,9 22,70 17,72" fill="white" opacity="0.7"/>
+</svg>

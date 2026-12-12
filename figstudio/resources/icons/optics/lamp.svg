@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 100">
+  <title>Lamp</title>
+  <circle cx="30" cy="36" r="17" fill="#fce9c8" opacity="0.8" class="fill-main-lighter"/>
+  <path d="M30 6 C46 6 56 18 56 34 C56 46 48 52 42 60 L42 68 L18 68 L18 60 C12 52 4 46 4 34 C4 18 14 6 30 6 Z" fill="#fff8e1" opacity="0.75" stroke="#b9a67a" stroke-width="1.2" stroke-linejoin="round"/>
+  <g fill="none" stroke="#8d949b" stroke-width="1"><line x1="24" y1="66" x2="24" y2="42"/><line x1="36" y1="66" x2="36" y2="42"/></g>
+  <path d="M24 42 L26 37 L28 42 L30 37 L32 42 L34 37 L36 42" fill="none" stroke="#f5a623" class="stroke-main" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M14 20 C17 13 23 10 28 10 C22 13 18 17 16 24 Z" fill="white" opacity="0.8"/>
+  <rect x="17" y="68" width="26" height="24" rx="2" fill="#b8bec4" stroke="#8d949b" stroke-width="1"/>
+  <g stroke="#8d949b" stroke-width="1"><line x1="17.5" y1="73" x2="42.5" y2="75"/><line x1="17.5" y1="78" x2="42.5" y2="80"/><line x1="17.5" y1="83" x2="42.5" y2="85"/></g>
+  <path d="M23 92 L37 92 L34 97 L26 97 Z" fill="#2f3437"/>
+</svg>

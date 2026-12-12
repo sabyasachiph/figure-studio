@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 100">
+  <title>Biconcave lens</title>
+  <path d="M3 3 L27 3 C19 25 19 75 27 97 L3 97 C11 75 11 25 3 3 Z" fill="#cfe8f3" opacity="0.85" stroke="#7fa9bd" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M21 18 C18.5 38 18.5 62 21 82 L23 82 C21 62 21 38 23 18 Z" fill="#9cc7da" opacity="0.6"/>
+  <path d="M6 10 C10 26 10.5 40 10 52 L8.5 52 C9 40 8.5 26 5 11 Z" fill="white" opacity="0.7"/>
+</svg>

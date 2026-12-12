@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Iris</title>
+  <circle cx="50" cy="50" r="47" fill="#2f3437" stroke="#1f2326" stroke-width="1.2"/>
+  <circle cx="50" cy="50" r="41" fill="#3a4043" stroke="#1f2326" stroke-width="0.8"/>
+  <path d="M65.00 50.00 Q66.98 68.37 74.86 81.33" fill="none" stroke="#5a6166" stroke-width="1"/>
+  <path d="M60.61 60.61 Q49.02 75.00 45.43 89.74" fill="none" stroke="#5a6166" stroke-width="1"/>
+  <path d="M50.00 65.00 Q31.63 66.98 18.67 74.86" fill="none" stroke="#5a6166" stroke-width="1"/>
+  <path d="M39.39 60.61 Q25.00 49.02 10.26 45.43" fill="none" stroke="#5a6166" stroke-width="1"/>
+  <path d="M35.00 50.00 Q33.02 31.63 25.14 18.67" fill="none" stroke="#5a6166" stroke-width="1"/>
+  <path d="M39.39 39.39 Q50.98 25.00 54.57 10.26" fill="none" stroke="#5a6166" stroke-width="1"/>
+  <path d="M50.00 35.00 Q68.37 33.02 81.33 25.14" fill="none" stroke="#5a6166" stroke-width="1"/>
+  <path d="M60.61 39.39 Q75.00 50.98 89.74 54.57" fill="none" stroke="#5a6166" stroke-width="1"/>
+  <polygon points="65.00,50.00 60.61,60.61 50.00,65.00 39.39,60.61 35.00,50.00 39.39,39.39 50.00,35.00 60.61,39.39" fill="white" stroke="#1f2326" stroke-width="1"/>
+  <path d="M18 30 C24 18 36 10 50 9 C38 13 27 21 22 33 Z" fill="white" opacity="0.25"/>
+  <rect x="88" y="44" width="10" height="5" rx="2" fill="#b8bec4" stroke="#8d949b" stroke-width="0.8" transform="rotate(-30 50 50)"/>
+</svg>
