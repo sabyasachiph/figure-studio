@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 56">
+  <title>Metal nanodisk (main colour = metal)</title>
+  <path d="M3 21 V34 C3 43.94 24.04 52 50 52 C75.96 52 97 43.94 97 34 V21 C97 11.06 75.96 3 50 3 C24.04 3 3 11.06 3 21 Z" fill="#d4a017" class="fill-main"/>
+  <path d="M97 21 V34 C97 42.15 82.71 49.28 62.16 51.39 L62.16 38.39 C82.71 36.28 97 29.15 97 21 Z" fill="#8a680f" class="fill-main-dark" opacity="0.45"/>
+  <path d="M3 21 V34 C3 37.69 5.97 41.3 11.5 44.32 L11.5 31.32 C5.97 28.3 3 24.69 3 21 Z" fill="#e7cb7f" class="fill-main-light" opacity="0.6"/>
+  <ellipse cx="50" cy="21" rx="47" ry="18" fill="#e7cb7f" class="fill-main-light"/>
+  <ellipse cx="30" cy="13" rx="15" ry="4.5" transform="rotate(-10 30 13)" fill="white" opacity="0.5"/>
+  <path d="M3 21 V34 C3 43.94 24.04 52 50 52 C75.96 52 97 43.94 97 34 V21 C97 11.06 75.96 3 50 3 C24.04 3 3 11.06 3 21 Z" fill="none" stroke="#8a680f" class="stroke-main-dark" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M3 21 C3 30.94 24.04 39 50 39 C75.96 39 97 30.94 97 21" fill="none" stroke="#8a680f" class="stroke-main-dark" stroke-width="0.9"/>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 92">
+  <title>Streptavidin tetramer with four biotin-binding pockets</title>
+  <circle cx="35" cy="31" r="22" fill="#c2477a" class="fill-main"/>
+  <path d="M22.16 48.87 C15.08 43.78 11.68 34.99 13.47 26.46 C15.27 17.93 21.93 11.27 30.46 9.47 C38.99 7.68 47.78 11.08 52.87 18.16 C44.22 10.8 31.37 11.31 23.34 19.34 C15.31 27.37 14.8 40.22 22.16 48.87 Z" fill="#dd9ab6" class="fill-main-light" opacity="0.75"/>
+  <path d="M48.45 13.59 C55.2 18.81 58.33 27.46 56.47 35.79 C54.62 44.11 48.11 50.62 39.79 52.47 C31.46 54.33 22.81 51.2 17.59 44.45 C26.35 51.22 38.77 50.42 46.6 42.6 C54.42 34.77 55.22 22.35 48.45 13.59 Z" fill="#7e2e4f" class="fill-main-dark" opacity="0.45"/>
+  <ellipse cx="26.2" cy="22.2" rx="5.72" ry="3.08" transform="rotate(-45 26.2 22.2)" fill="white" opacity="0.6"/>
+  <circle cx="35" cy="31" r="22" fill="none" stroke="#7e2e4f" class="stroke-main-dark" stroke-width="1.2"/>
+  <ellipse cx="28.7" cy="24.7" rx="5" ry="3.4" transform="rotate(-45 28.7 24.7)" fill="#7e2e4f" class="fill-main-dark" opacity="0.7"/>
+  <circle cx="66" cy="29" r="21" fill="#c2477a" class="fill-main"/>
+  <path d="M53.75 46.05 C46.99 41.2 43.74 32.81 45.45 24.67 C47.17 16.53 53.53 10.17 61.67 8.45 C69.81 6.74 78.2 9.99 83.05 16.75 C74.8 9.71 62.53 10.2 54.87 17.87 C47.2 25.53 46.71 37.8 53.75 46.05 Z" fill="#dd9ab6" class="fill-main-light" opacity="0.75"/>
+  <path d="M78.84 12.38 C85.28 17.36 88.27 25.62 86.5 33.57 C84.73 41.52 78.52 47.73 70.57 49.5 C62.62 51.27 54.36 48.28 49.38 41.84 C57.74 48.3 69.6 47.54 77.07 40.07 C84.54 32.6 85.3 20.74 78.84 12.38 Z" fill="#7e2e4f" class="fill-main-dark" opacity="0.45"/>
+  <ellipse cx="57.6" cy="20.6" rx="5.46" ry="2.94" transform="rotate(-45 57.6 20.6)" fill="white" opacity="0.6"/>
+  <circle cx="66" cy="29" r="21" fill="none" stroke="#7e2e4f" class="stroke-main-dark" stroke-width="1.2"/>
+  <ellipse cx="72.72" cy="21.86" rx="5" ry="3.4" transform="rotate(43.26 72.72 21.86)" fill="#7e2e4f" class="fill-main-dark" opacity="0.7"/>
+  <circle cx="32" cy="62" r="22" fill="#c2477a" class="fill-main"/>
+  <path d="M19.16 79.87 C12.08 74.78 8.68 65.99 10.47 57.46 C12.27 48.93 18.93 42.27 27.46 40.47 C35.99 38.68 44.78 42.08 49.87 49.16 C41.22 41.8 28.37 42.31 20.34 50.34 C12.31 58.37 11.8 71.22 19.16 79.87 Z" fill="#dd9ab6" class="fill-main-light" opacity="0.75"/>
+  <path d="M45.45 44.59 C52.2 49.81 55.33 58.46 53.47 66.79 C51.62 75.11 45.11 81.62 36.79 83.47 C28.46 85.33 19.81 82.2 14.59 75.45 C23.35 82.22 35.77 81.42 43.6 73.6 C51.42 65.77 52.22 53.35 45.45 44.59 Z" fill="#7e2e4f" class="fill-main-dark" opacity="0.45"/>
+  <ellipse cx="23.2" cy="53.2" rx="5.72" ry="3.08" transform="rotate(-45 23.2 53.2)" fill="white" opacity="0.6"/>
+  <circle cx="32" cy="62" r="22" fill="none" stroke="#7e2e4f" class="stroke-main-dark" stroke-width="1.2"/>
+  <ellipse cx="24.44" cy="68.72" rx="5" ry="3.4" transform="rotate(228.37 24.44 68.72)" fill="#7e2e4f" class="fill-main-dark" opacity="0.7"/>
+  <circle cx="65" cy="61" r="23" fill="#c2477a" class="fill-main"/>
+  <path d="M51.58 79.68 C44.18 74.36 40.62 65.17 42.49 56.26 C44.37 47.34 51.34 40.37 60.26 38.49 C69.17 36.62 78.36 40.18 83.68 47.58 C74.64 39.88 61.2 40.41 52.81 48.81 C44.41 57.2 43.88 70.64 51.58 79.68 Z" fill="#dd9ab6" class="fill-main-light" opacity="0.75"/>
+  <path d="M79.06 42.8 C86.12 48.25 89.39 57.3 87.45 66 C85.51 74.71 78.71 81.51 70 83.45 C61.3 85.39 52.25 82.12 46.8 75.06 C55.96 82.14 68.94 81.31 77.12 73.12 C85.31 64.94 86.14 51.96 79.06 42.8 Z" fill="#7e2e4f" class="fill-main-dark" opacity="0.45"/>
+  <ellipse cx="55.8" cy="51.8" rx="5.98" ry="3.22" transform="rotate(-45 55.8 51.8)" fill="white" opacity="0.6"/>
+  <circle cx="65" cy="61" r="23" fill="none" stroke="#7e2e4f" class="stroke-main-dark" stroke-width="1.2"/>
+  <ellipse cx="71.3" cy="67.3" rx="5" ry="3.4" transform="rotate(135 71.3 67.3)" fill="#7e2e4f" class="fill-main-dark" opacity="0.7"/>
+</svg>

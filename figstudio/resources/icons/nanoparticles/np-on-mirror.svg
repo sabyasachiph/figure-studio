@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 74">
+  <title>Nanoparticle on mirror (NPoM): sphere on a thin spacer layer on a metal film (main colour = metal)</title>
+  <polygon points="3 64 83 64 83 72 3 72" fill="#d4a017" class="fill-main"/>
+  <polygon points="83 64 97 55 97 63 83 72" fill="#8a680f" class="fill-main-dark"/>
+  <polygon points="3 64 83 64 97 55 17 55" fill="#e7cb7f" class="fill-main-light"/>
+  <path d="M3 64 L83 64 L97 55 M83 64 L83 72" fill="none" stroke="#8a680f" class="stroke-main-dark" stroke-width="0.7" stroke-linejoin="round"/>
+  <polygon points="3 64 17 55 97 55 97 63 83 72 3 72" fill="none" stroke="#8a680f" class="stroke-main-dark" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M23 57 L47 57 L27 62 L7 62 Z" fill="white" opacity="0.35"/>
+  <polygon points="3 61.4 83 61.4 83 64 3 64" fill="#9cc7da"/>
+  <polygon points="83 61.4 97 52.4 97 55 83 64" fill="#7fa9bd"/>
+  <polygon points="3 61.4 83 61.4 97 52.4 17 52.4" fill="#cfe8f3" opacity="0.9"/>
+  <path d="M3 61.4 L83 61.4 L97 52.4 M83 61.4 L83 64" fill="none" stroke="#5f8aa0" stroke-width="0.7" stroke-linejoin="round"/>
+  <polygon points="3 61.4 17 52.4 97 52.4 97 55 83 64 3 64" fill="none" stroke="#5f8aa0" stroke-width="0.8" stroke-linejoin="round"/>
+  <circle cx="50" cy="31.4" r="25.5" fill="#d4a017" class="fill-main"/>
+  <path d="M35.12 52.11 C26.91 46.21 22.96 36.03 25.05 26.14 C27.13 16.26 34.86 8.53 44.74 6.45 C54.63 4.36 64.81 8.31 70.71 16.52 C60.69 7.98 45.79 8.58 36.48 17.88 C27.18 27.19 26.58 42.09 35.12 52.11 Z" fill="#e7cb7f" class="fill-main-light" opacity="0.75"/>
+  <path d="M65.59 11.22 C73.42 17.27 77.04 27.29 74.89 36.95 C72.74 46.6 65.2 54.14 55.55 56.29 C45.89 58.44 35.87 54.82 29.82 46.99 C39.97 54.83 54.37 53.91 63.44 44.84 C72.51 35.77 73.43 21.37 65.59 11.22 Z" fill="#8a680f" class="fill-main-dark" opacity="0.45"/>
+  <ellipse cx="39.8" cy="21.2" rx="6.63" ry="3.57" transform="rotate(-45 39.8 21.2)" fill="white" opacity="0.6"/>
+  <circle cx="50" cy="31.4" r="25.5" fill="none" stroke="#8a680f" class="stroke-main-dark" stroke-width="1.2"/>
+</svg>

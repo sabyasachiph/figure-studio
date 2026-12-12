@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50">
+  <title>Nanosphere dimer with a nanogap (main colour = metal)</title>
+  <circle cx="25.5" cy="25" r="23" fill="#d4a017" class="fill-main"/>
+  <path d="M12.08 43.68 C4.68 38.36 1.12 29.17 2.99 20.26 C4.87 11.34 11.84 4.37 20.76 2.49 C29.67 0.62 38.86 4.18 44.18 11.58 C35.14 3.88 21.7 4.41 13.31 12.81 C4.91 21.2 4.38 34.64 12.08 43.68 Z" fill="#e7cb7f" class="fill-main-light" opacity="0.75"/>
+  <path d="M39.56 6.8 C46.62 12.25 49.89 21.3 47.95 30 C46.01 38.71 39.21 45.51 30.5 47.45 C21.8 49.39 12.75 46.12 7.3 39.06 C16.46 46.14 29.44 45.31 37.62 37.12 C45.81 28.94 46.64 15.96 39.56 6.8 Z" fill="#8a680f" class="fill-main-dark" opacity="0.45"/>
+  <ellipse cx="16.3" cy="15.8" rx="5.98" ry="3.22" transform="rotate(-45 16.3 15.8)" fill="white" opacity="0.6"/>
+  <circle cx="25.5" cy="25" r="23" fill="none" stroke="#8a680f" class="stroke-main-dark" stroke-width="1.2"/>
+  <circle cx="74.5" cy="25" r="23" fill="#d4a017" class="fill-main"/>
+  <path d="M61.08 43.68 C53.68 38.36 50.12 29.17 51.99 20.26 C53.87 11.34 60.84 4.37 69.76 2.49 C78.67 0.62 87.86 4.18 93.18 11.58 C84.14 3.88 70.7 4.41 62.31 12.81 C53.91 21.2 53.38 34.64 61.08 43.68 Z" fill="#e7cb7f" class="fill-main-light" opacity="0.75"/>
+  <path d="M88.56 6.8 C95.62 12.25 98.89 21.3 96.95 30 C95.01 38.71 88.21 45.51 79.5 47.45 C70.8 49.39 61.75 46.12 56.3 39.06 C65.46 46.14 78.44 45.31 86.62 37.12 C94.81 28.94 95.64 15.96 88.56 6.8 Z" fill="#8a680f" class="fill-main-dark" opacity="0.45"/>
+  <ellipse cx="65.3" cy="15.8" rx="5.98" ry="3.22" transform="rotate(-45 65.3 15.8)" fill="white" opacity="0.6"/>
+  <circle cx="74.5" cy="25" r="23" fill="none" stroke="#8a680f" class="stroke-main-dark" stroke-width="1.2"/>
+</svg>

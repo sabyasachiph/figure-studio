@@ -1,1 +1,14 @@
-[]
+[
+  {"name": "fluorophore", "title": "Fluorophore", "keywords": ["dye", "fluorescent", "emitter", "label", "single molecule", "emission"], "main": "#2ca02c", "accent": null, "width_mm": 6},
+  {"name": "dye-molecule", "title": "Dye molecule", "keywords": ["xanthene", "rhodamine", "fluorescein", "chemical structure", "fluorophore"], "main": "#d63a7a", "accent": null, "width_mm": 10},
+  {"name": "dna-double", "title": "Double-stranded DNA", "keywords": ["dsDNA", "B-DNA", "double helix", "major groove", "minor groove", "nucleic acid"], "main": "#3b7dd8", "accent": "#e07b39", "width_mm": 6},
+  {"name": "dna-single", "title": "Single-stranded DNA", "keywords": ["ssDNA", "oligonucleotide", "aptamer", "bases", "nucleic acid", "RNA"], "main": "#3b7dd8", "accent": "#e07b39", "width_mm": 14},
+  {"name": "protein", "title": "Protein", "keywords": ["globular protein", "enzyme", "biomolecule", "analyte"], "main": "#8e6cc0", "accent": null, "width_mm": 8},
+  {"name": "antibody", "title": "Antibody", "keywords": ["IgG", "immunoglobulin", "Y shape", "Fab", "Fc", "heavy chain", "light chain"], "main": "#2f6fbf", "accent": "#6fb7e8", "width_mm": 10},
+  {"name": "streptavidin", "title": "Streptavidin", "keywords": ["avidin", "biotin", "tetramer", "linker", "surface chemistry"], "main": "#c2477a", "accent": null, "width_mm": 8},
+  {"name": "quantum-dot", "title": "Quantum dot", "keywords": ["QD", "CdSe/ZnS", "nanocrystal", "semiconductor", "core-shell", "emitter"], "main": "#e8382f", "accent": null, "width_mm": 8},
+  {"name": "glass-substrate", "title": "Glass substrate", "keywords": ["coverslip", "glass", "substrate", "slide", "SiO2"], "main": null, "accent": null, "width_mm": 20},
+  {"name": "gold-film", "title": "Gold film", "keywords": ["metal film", "thin film", "mirror", "SPR", "substrate", "plasmonic"], "main": "#d4a017", "accent": null, "width_mm": 20},
+  {"name": "hotspot", "title": "Hotspot", "keywords": ["field enhancement", "near field", "plasmonic hotspot", "SERS", "glow", "gap"], "main": "#ff7a00", "accent": null, "width_mm": 6},
+  {"name": "lipid-bilayer", "title": "Lipid bilayer", "keywords": ["membrane", "phospholipid", "leaflet", "cell membrane", "liposome"], "main": "#e0663a", "accent": null, "width_mm": 20}
+]

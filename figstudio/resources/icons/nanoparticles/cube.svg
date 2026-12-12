@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Metal nanocube with slightly rounded edges (main colour = metal)</title>
+  <path d="M6 27.5 Q6 25 8.34 25.87 L49.66 41.13 Q52 42 52 44.5 L52 90.5 Q52 93 49.66 92.13 L8.34 76.87 Q6 76 6 73.5 Z" fill="#d4a017" class="fill-main"/>
+  <path d="M52 44.5 Q52 42 54.27 40.95 L92.73 23.05 Q95 22 95 24.5 L95 70.5 Q95 73 92.73 74.05 L54.27 91.95 Q52 93 52 90.5 Z" fill="#d4a017" class="fill-main"/>
+  <path d="M52 44.5 Q52 42 54.27 40.95 L92.73 23.05 Q95 22 95 24.5 L95 70.5 Q95 73 92.73 74.05 L54.27 91.95 Q52 93 52 90.5 Z" fill="#8a680f" class="fill-main-dark" opacity="0.45"/>
+  <path d="M8.34 25.87 Q6 25 8.29 23.99 L46.71 7.01 Q49 6 51.36 6.82 L92.64 21.18 Q95 22 92.73 23.05 L54.27 40.95 Q52 42 49.66 41.13 Z" fill="#e7cb7f" class="fill-main-light"/>
+  <path d="M8 28 L50 45 L50 56 L8 40 Z" fill="#e7cb7f" class="fill-main-light" opacity="0.45"/>
+  <path d="M9 25.6 L51.5 42.2 L92 22.6" fill="none" stroke="white" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.55"/>
+  <line x1="52" y1="44" x2="52" y2="90" stroke="white" stroke-width="1.4" stroke-linecap="round" opacity="0.35"/>
+  <ellipse cx="38" cy="18" rx="11" ry="4" transform="rotate(-8 38 18)" fill="white" opacity="0.45"/>
+  <path d="M6 25 L52 42 L95 22 M52 42 L52 93" fill="none" stroke="#8a680f" class="stroke-main-dark" stroke-width="0.9" stroke-linejoin="round"/>
+  <path d="M6 27.5 Q6 25 8.29 23.99 L46.71 7.01 Q49 6 51.36 6.82 L92.64 21.18 Q95 22 95 24.5 L95 70.5 Q95 73 92.73 74.05 L54.27 91.95 Q52 93 49.66 92.13 L8.34 76.87 Q6 76 6 73.5 Z" fill="none" stroke="#8a680f" class="stroke-main-dark" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

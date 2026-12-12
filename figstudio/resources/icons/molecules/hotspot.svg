@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 64">
+  <title>Plasmonic hotspot: localised field enhancement (main colour = glow)</title>
+  <ellipse cx="50" cy="32" rx="48" ry="30" fill="#ff7a00" class="fill-main" opacity="0.14"/>
+  <ellipse cx="50" cy="32" rx="38" ry="23.5" fill="#ff7a00" class="fill-main" opacity="0.22"/>
+  <ellipse cx="50" cy="32" rx="28" ry="17.5" fill="#ff7a00" class="fill-main" opacity="0.35"/>
+  <ellipse cx="50" cy="32" rx="19" ry="12" fill="#ffb673" class="fill-main-light" opacity="0.7"/>
+  <ellipse cx="50" cy="32" rx="11" ry="7" fill="#ffdebf" class="fill-main-lighter" opacity="0.9"/>
+  <path d="M50 13 Q52.2 29.8 72 32 Q52.2 34.2 50 51 Q47.8 34.2 28 32 Q47.8 29.8 50 13 Z" fill="white" opacity="0.85"/>
+  <ellipse cx="50" cy="32" rx="5" ry="3.6" fill="white"/>
+</svg>

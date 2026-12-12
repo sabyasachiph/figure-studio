@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Fluorophore: small dye molecule with emission glow (main colour = emission colour)</title>
+  <circle cx="50" cy="50" r="47" fill="#2ca02c" class="fill-main stroke-main-dark" opacity="0.1"/>
+  <circle cx="50" cy="50" r="39" fill="#2ca02c" class="fill-main stroke-main-dark" opacity="0.14"/>
+  <circle cx="50" cy="50" r="31" fill="#2ca02c" class="fill-main stroke-main-dark" opacity="0.2"/>
+  <circle cx="50" cy="50" r="23" fill="#2ca02c" class="fill-main stroke-main-dark" opacity="0.3"/>
+  <circle cx="50" cy="50" r="19" fill="#cae7ca" class="fill-main-lighter" opacity="0.8"/>
+  <polygon points="37.53 42.8 43.76 46.4 43.76 53.6 37.53 57.2 31.29 53.6 31.29 46.4" fill="#2ca02c" class="fill-main stroke-main-dark" stroke="#1d681d" stroke-width="1.4" stroke-linejoin="round"/>
+  <line x1="38.11" y1="44.72" x2="41.81" y2="46.86" stroke="#1d681d" class="stroke-main-dark" stroke-width="1.0" stroke-linecap="round"/>
+  <line x1="41.81" y1="53.14" x2="38.11" y2="55.28" stroke="#1d681d" class="stroke-main-dark" stroke-width="1.0" stroke-linecap="round"/>
+  <line x1="32.67" y1="52.13" x2="32.67" y2="47.87" stroke="#1d681d" class="stroke-main-dark" stroke-width="1.0" stroke-linecap="round"/>
+  <polygon points="50 42.8 56.24 46.4 56.24 53.6 50 57.2 43.76 53.6 43.76 46.4" fill="#2ca02c" class="fill-main stroke-main-dark" stroke="#1d681d" stroke-width="1.4" stroke-linejoin="round"/>
+  <line x1="49.42" y1="55.28" x2="45.72" y2="53.14" stroke="#1d681d" class="stroke-main-dark" stroke-width="1.0" stroke-linecap="round"/>
+  <polygon points="62.47 42.8 68.71 46.4 68.71 53.6 62.47 57.2 56.24 53.6 56.24 46.4" fill="#2ca02c" class="fill-main stroke-main-dark" stroke="#1d681d" stroke-width="1.4" stroke-linejoin="round"/>
+  <line x1="63.05" y1="44.72" x2="66.75" y2="46.86" stroke="#1d681d" class="stroke-main-dark" stroke-width="1.0" stroke-linecap="round"/>
+  <line x1="66.75" y1="53.14" x2="63.05" y2="55.28" stroke="#1d681d" class="stroke-main-dark" stroke-width="1.0" stroke-linecap="round"/>
+  <line x1="57.61" y1="52.13" x2="57.61" y2="47.87" stroke="#1d681d" class="stroke-main-dark" stroke-width="1.0" stroke-linecap="round"/>
+  <ellipse cx="38" cy="46" rx="5" ry="2" fill="white" opacity="0.6" transform="rotate(-30 38 46)"/>
+</svg>

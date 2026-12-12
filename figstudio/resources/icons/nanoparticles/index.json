@@ -1,1 +1,17 @@
-[]
+[
+  {"name": "sphere", "title": "Nanosphere", "keywords": ["AuNP", "AgNP", "gold nanoparticle", "silver nanoparticle", "spherical", "plasmonic", "colloid"], "main": "#d4a017", "accent": null, "width_mm": 8},
+  {"name": "rod", "title": "Nanorod", "keywords": ["AuNR", "gold nanorod", "rod", "anisotropic", "longitudinal plasmon", "plasmonic"], "main": "#d4a017", "accent": null, "width_mm": 12},
+  {"name": "star", "title": "Nanostar", "keywords": ["gold nanostar", "AuNS", "branched", "spiky", "urchin", "plasmonic", "SERS"], "main": "#d4a017", "accent": null, "width_mm": 10},
+  {"name": "cube", "title": "Nanocube", "keywords": ["silver nanocube", "AgNC", "cubic", "faceted", "plasmonic"], "main": "#d4a017", "accent": null, "width_mm": 8},
+  {"name": "prism-triangle", "title": "Triangular nanoprism", "keywords": ["nanoplate", "nanotriangle", "nanoprism", "plate", "plasmonic"], "main": "#d4a017", "accent": null, "width_mm": 10},
+  {"name": "bipyramid", "title": "Nanobipyramid", "keywords": ["gold bipyramid", "AuBP", "pentagonal bipyramid", "sharp tips", "plasmonic"], "main": "#d4a017", "accent": null, "width_mm": 12},
+  {"name": "core-shell", "title": "Core-shell nanoparticle", "keywords": ["Au@Ag", "Au@SiO2", "core shell", "cut-away", "shell", "plasmonic"], "main": "#d4a017", "accent": "#c0c6cc", "width_mm": 10},
+  {"name": "nanoshell", "title": "Nanoshell", "keywords": ["gold nanoshell", "silica core", "SiO2@Au", "hollow", "cut-away", "plasmonic"], "main": "#d4a017", "accent": null, "width_mm": 10},
+  {"name": "disk", "title": "Nanodisk", "keywords": ["nanodisc", "disc", "lithography", "nanoantenna", "plasmonic"], "main": "#d4a017", "accent": null, "width_mm": 10},
+  {"name": "sphere-dimer", "title": "Nanosphere dimer", "keywords": ["dimer", "nanogap", "gap antenna", "hotspot", "coupled plasmon"], "main": "#d4a017", "accent": null, "width_mm": 14},
+  {"name": "rod-dimer", "title": "Nanorod dimer", "keywords": ["tip to tip", "end to end", "nanogap", "dimer antenna", "hotspot"], "main": "#d4a017", "accent": null, "width_mm": 18},
+  {"name": "cluster", "title": "Nanoparticle cluster", "keywords": ["aggregate", "oligomer", "assembly", "agglomerate", "plasmonic"], "main": "#d4a017", "accent": null, "width_mm": 12},
+  {"name": "np-on-mirror", "title": "Nanoparticle on mirror", "keywords": ["NPoM", "gap plasmon", "nanocavity", "spacer", "gold film", "plasmonic"], "main": "#d4a017", "accent": null, "width_mm": 16},
+  {"name": "rod-ligands", "title": "Nanorod with ligands", "keywords": ["functionalised nanorod", "CTAB", "PEG", "capping agent", "surface chemistry", "AuNR"], "main": "#d4a017", "accent": "#7b4fc9", "width_mm": 14},
+  {"name": "sphere-dna", "title": "DNA-functionalised nanosphere", "keywords": ["spherical nucleic acid", "SNA", "DNA-AuNP", "oligonucleotide", "conjugate"], "main": "#d4a017", "accent": "#2a9d8f", "width_mm": 10}
+]

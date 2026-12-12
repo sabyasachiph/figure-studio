@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Metal nanoshell on a dielectric core, quarter cut away (main colour = metal)</title>
+  <circle cx="50" cy="50" r="46" fill="#d4a017" class="fill-main"/>
+  <path d="M23.16 87.36 C8.36 76.72 1.23 58.35 4.99 40.51 C8.75 22.68 22.68 8.75 40.51 4.99 C58.35 1.23 76.72 8.36 87.36 23.16 C69.28 7.76 42.41 8.83 25.62 25.62 C8.83 42.41 7.76 69.28 23.16 87.36 Z" fill="#e7cb7f" class="fill-main-light" opacity="0.75"/>
+  <path d="M78.12 13.6 C92.24 24.5 98.78 42.59 94.9 60.01 C91.02 77.42 77.42 91.02 60.01 94.9 C42.59 98.78 24.5 92.24 13.6 78.12 C31.91 92.27 57.88 90.61 74.25 74.25 C90.61 57.88 92.27 31.91 78.12 13.6 Z" fill="#8a680f" class="fill-main-dark" opacity="0.45"/>
+  <ellipse cx="31.6" cy="31.6" rx="11.96" ry="6.44" transform="rotate(-45 31.6 31.6)" fill="white" opacity="0.6"/>
+  <circle cx="50" cy="50" r="46" fill="none" stroke="#8a680f" class="stroke-main-dark" stroke-width="1.2"/>
+  <path d="M50 50 L50 4 C75.41 4 96 24.59 96 50 Z" fill="#e7cb7f" class="fill-main-light stroke-main-dark" stroke="#8a680f" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M50 50 L50 13 C70.43 13 87 29.57 87 50 Z" fill="#e6eef2" stroke="#9fb3bf" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M53 47 L53 16 C66 17.5 79 30 81 47 Z" fill="white" opacity="0.45"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 36">
+  <title>Glass substrate / coverslip (fixed glass colour)</title>
+  <polygon points="2 26 80 26 80 34 2 34" fill="#9cc7da" opacity="0.9"/>
+  <polygon points="80 26 98 10 98 18 80 34" fill="#7fa9bd" opacity="0.9"/>
+  <polygon points="2 26 80 26 98 10 20 10" fill="#cfe8f3" opacity="0.85"/>
+  <polygon points="28 12.5 56 12.5 24 23 8 23" fill="white" opacity="0.45"/>
+  <path d="M2 26 L80 26 L98 10 M80 26 L80 34" fill="none" stroke="#7fa9bd" stroke-width="0.8" stroke-linejoin="round"/>
+  <polygon points="2 26 20 10 98 10 98 18 80 34 2 34" fill="none" stroke="#7fa9bd" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

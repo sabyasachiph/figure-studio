@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>IgG antibody: two heavy chains (main) and two light chains (accent)</title>
+  <path d="M46.17 43.56 C46.17 47.56 43.6 55 43.6 59" fill="none" stroke="#1f487c" class="stroke-main-dark" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M53.83 43.56 C53.83 47.56 56.4 55 56.4 59" fill="none" stroke="#1f487c" class="stroke-main-dark" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="44.6" y1="57.6" x2="55.4" y2="57.6" stroke="#1f487c" class="stroke-main-dark" stroke-width="1.2"/>
+  <line x1="44.4" y1="60.6" x2="55.6" y2="60.6" stroke="#1f487c" class="stroke-main-dark" stroke-width="1.2"/>
+  <ellipse cx="40.15" cy="36.87" rx="10" ry="6.2" transform="rotate(-132 40.15 36.87)" fill="#2f6fbf" class="fill-main stroke-main-dark" stroke="#1f487c" stroke-width="1.2"/>
+  <ellipse cx="39.04" cy="35.01" rx="6" ry="2.6" transform="rotate(-132 39.04 35.01)" fill="#8db0dc" class="fill-main-light" opacity="0.75"/>
+  <ellipse cx="30.79" cy="45.3" rx="10" ry="6.2" transform="rotate(-132 30.79 45.3)" fill="#6fb7e8" class="fill-accent stroke-accent-dark" stroke="#487797" stroke-width="1.2"/>
+  <ellipse cx="29.67" cy="43.44" rx="6" ry="2.6" transform="rotate(-132 29.67 43.44)" fill="#b0d7f2" class="fill-accent-light" opacity="0.75"/>
+  <ellipse cx="26.77" cy="22" rx="10" ry="6.2" transform="rotate(-132 26.77 22)" fill="#2f6fbf" class="fill-main stroke-main-dark" stroke="#1f487c" stroke-width="1.2"/>
+  <ellipse cx="25.65" cy="20.14" rx="6" ry="2.6" transform="rotate(-132 25.65 20.14)" fill="#8db0dc" class="fill-main-light" opacity="0.75"/>
+  <ellipse cx="17.41" cy="30.43" rx="10" ry="6.2" transform="rotate(-132 17.41 30.43)" fill="#6fb7e8" class="fill-accent stroke-accent-dark" stroke="#487797" stroke-width="1.2"/>
+  <ellipse cx="16.29" cy="28.57" rx="6" ry="2.6" transform="rotate(-132 16.29 28.57)" fill="#b0d7f2" class="fill-accent-light" opacity="0.75"/>
+  <ellipse cx="59.85" cy="36.87" rx="10" ry="6.2" transform="rotate(-48 59.85 36.87)" fill="#2f6fbf" class="fill-main stroke-main-dark" stroke="#1f487c" stroke-width="1.2"/>
+  <ellipse cx="58.73" cy="35.01" rx="6" ry="2.6" transform="rotate(-48 58.73 35.01)" fill="#8db0dc" class="fill-main-light" opacity="0.75"/>
+  <ellipse cx="69.21" cy="45.3" rx="10" ry="6.2" transform="rotate(-48 69.21 45.3)" fill="#6fb7e8" class="fill-accent stroke-accent-dark" stroke="#487797" stroke-width="1.2"/>
+  <ellipse cx="68.1" cy="43.44" rx="6" ry="2.6" transform="rotate(-48 68.1 43.44)" fill="#b0d7f2" class="fill-accent-light" opacity="0.75"/>
+  <ellipse cx="73.23" cy="22" rx="10" ry="6.2" transform="rotate(-48 73.23 22)" fill="#2f6fbf" class="fill-main stroke-main-dark" stroke="#1f487c" stroke-width="1.2"/>
+  <ellipse cx="72.11" cy="20.14" rx="6" ry="2.6" transform="rotate(-48 72.11 20.14)" fill="#8db0dc" class="fill-main-light" opacity="0.75"/>
+  <ellipse cx="82.59" cy="30.43" rx="10" ry="6.2" transform="rotate(-48 82.59 30.43)" fill="#6fb7e8" class="fill-accent stroke-accent-dark" stroke="#487797" stroke-width="1.2"/>
+  <ellipse cx="81.48" cy="28.57" rx="6" ry="2.6" transform="rotate(-48 81.48 28.57)" fill="#b0d7f2" class="fill-accent-light" opacity="0.75"/>
+  <ellipse cx="43.6" cy="69.5" rx="9.2" ry="6.2" transform="rotate(90 43.6 69.5)" fill="#2f6fbf" class="fill-main stroke-main-dark" stroke="#1f487c" stroke-width="1.2"/>
+  <ellipse cx="42.48" cy="67.64" rx="5.52" ry="2.6" transform="rotate(90 42.48 67.64)" fill="#8db0dc" class="fill-main-light" opacity="0.75"/>
+  <ellipse cx="43.6" cy="88" rx="9.2" ry="6.2" transform="rotate(90 43.6 88)" fill="#2f6fbf" class="fill-main stroke-main-dark" stroke="#1f487c" stroke-width="1.2"/>
+  <ellipse cx="42.48" cy="86.14" rx="5.52" ry="2.6" transform="rotate(90 42.48 86.14)" fill="#8db0dc" class="fill-main-light" opacity="0.75"/>
+  <ellipse cx="56.4" cy="69.5" rx="9.2" ry="6.2" transform="rotate(90 56.4 69.5)" fill="#2f6fbf" class="fill-main stroke-main-dark" stroke="#1f487c" stroke-width="1.2"/>
+  <ellipse cx="55.28" cy="67.64" rx="5.52" ry="2.6" transform="rotate(90 55.28 67.64)" fill="#8db0dc" class="fill-main-light" opacity="0.75"/>
+  <ellipse cx="56.4" cy="88" rx="9.2" ry="6.2" transform="rotate(90 56.4 88)" fill="#2f6fbf" class="fill-main stroke-main-dark" stroke="#1f487c" stroke-width="1.2"/>
+  <ellipse cx="55.28" cy="86.14" rx="5.52" ry="2.6" transform="rotate(90 55.28 86.14)" fill="#8db0dc" class="fill-main-light" opacity="0.75"/>
+</svg>
