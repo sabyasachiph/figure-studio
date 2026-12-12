@@ -26,6 +26,17 @@ def default_python() -> str:
     return str(MAIN_VENV_PYTHON) if MAIN_VENV_PYTHON.exists() else sys.executable
 
 
+def _windows_console_python(python: str) -> str:
+    """pythonw.exe has no stdout/stderr; use python.exe next to it so errors can be shown."""
+    candidate = Path(python).with_name("python.exe")
+    if sys.platform == "win32" and Path(python).name.lower() == "pythonw.exe" and candidate.exists():
+        return str(candidate)
+    return python
+
+
+NO_WINDOW = {"creationflags": subprocess.CREATE_NO_WINDOW} if sys.platform == "win32" else {}
+
+
 def _command(python: str, runner: Path, job: Path) -> list:
     """The packaged app has no separate python: it runs panel jobs itself (see __main__)."""
     if getattr(sys, "frozen", False) and python == sys.executable:
@@ -54,7 +65,7 @@ def render_code_panel(
     name: str = "panel",
 ) -> RenderResult:
     """Write a panel job and run it in a separate Python process."""
-    python = python or default_python()
+    python = _windows_console_python(python or default_python())
     runner = Path(__file__).with_name("runner.py").absolute()
     out_dir.mkdir(parents=True, exist_ok=True)
     job_path = out_dir / f"{name}.job.json"
@@ -78,6 +89,7 @@ def render_code_panel(
             cwd=out_dir,
             capture_output=True,
             timeout=timeout,
+            **NO_WINDOW,
         )
     except subprocess.TimeoutExpired as exc:
         # subprocess.run kills and waits for its child before raising.

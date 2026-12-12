@@ -1,0 +1,47 @@
+Figure Studio for Windows
+=========================
+
+Figure Studio lets you assemble multi-panel scientific figures for your thesis
+(Word) and papers (Word or Overleaf): combine Python matplotlib code panels and
+uploaded images, add automatic a), b), c) labels, rearrange panels by
+dragging, and export high-resolution PNG/TIFF for Word or vector PDF + LaTeX
+snippets for Overleaf. You do not need Python installed: the installer
+downloads everything it needs.
+
+Needs: Windows 10 or 11 (64-bit), about 1 GB free disk space, internet for the
+first installation only. Windows 10 version 1803 (2018) or newer.
+
+Install (once, 5-10 minutes)
+----------------------------
+1. Right-click the zip and choose "Extract All...". Extract it to a short path
+   that is NOT synced by OneDrive, for example C:\Users\<your name>\Figure Studio
+   (Documents and Desktop are often in OneDrive). Do not run it from inside the zip.
+2. Open the extracted "Figure Studio" folder and double-click "Install Figure Studio".
+   If Windows says "Windows protected your PC", click "More info", then "Run anyway".
+3. Wait until it says "Done". A "Figure Studio" shortcut is now on your Desktop
+   and in the Start menu.
+
+Use
+---
+Double-click the Figure Studio shortcut to start. Choose a page size and font,
+pick a layout template, and add Python code or image panels. Save your work as
+a single .figstudio file so you can edit it later. README.md in this folder
+explains all features.
+
+Note: "Ask Claude" requires the Claude Code CLI (`claude`) to be installed and
+signed in on your computer; all other features work offline without it.
+
+If something goes wrong
+-----------------------
+- Double-click "Start Figure Studio" in this folder: it starts the app with a
+  console window that shows any error message.
+- Errors at start-up are also written to runtime\figstudio-error.log.
+- If you moved this folder, run "Install Figure Studio" again to fix the shortcuts.
+- Running "Install Figure Studio" again repairs or updates the installation.
+
+Remove
+------
+Double-click "Uninstall Figure Studio", then delete this folder. Nothing else is
+left on the computer: Python and the libraries live in this folder's "runtime"
+subfolder, and settings/cache live in %LOCALAPPDATA%\Figure Studio (removed by
+the uninstaller).

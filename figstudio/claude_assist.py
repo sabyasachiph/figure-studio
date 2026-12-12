@@ -152,6 +152,7 @@ def ask_claude(
             errors="replace",
             timeout=timeout,
             cwd=cwd,
+            **({"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}),
         )
     except FileNotFoundError as exc:
         raise RuntimeError("Claude Code was not found. Is it installed?") from exc

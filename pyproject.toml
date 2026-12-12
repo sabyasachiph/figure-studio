@@ -1,6 +1,6 @@
 [project]
 name = "figstudio"
-version = "0.1.0"
+version = "0.2.0"
 description = "Figure Studio: compose multi-panel scientific figures"
 requires-python = ">=3.12"
 dependencies = ["PySide6-Essentials", "matplotlib", "numpy", "pypdf", "pypdfium2", "pillow"]

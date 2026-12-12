@@ -1,0 +1,21 @@
+# Figure Studio libraries for Windows (64-bit, Python 3.13), pinned to the versions tested on the Mac.
+# Regenerate: uv pip compile requirements.in --python-platform x86_64-pc-windows-msvc --python-version 3.13 --only-binary :all:
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+kiwisolver==1.5.1
+lxml==6.2.1
+matplotlib==3.11.2
+numpy==2.5.5
+packaging==26.4
+pillow==13.0.0
+pyparsing==3.3.3
+pypdf==7.3.1
+pypdfium2==5.15.2
+pyside6-essentials==6.12.1
+python-dateutil==4.0.0
+python-pptx==1.0.2
+shiboken6==6.12.1
+typing-extensions==4.16.0
+tzdata==2026.6
+xlsxwriter==3.3.5
