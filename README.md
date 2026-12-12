@@ -1,15 +1,19 @@
-# Figure Studio
+# Figure Studio: Multi-panel scientific figure editor for Mac and Windows
 
 Make multi-panel figures for your thesis (Word), papers (Word or Overleaf) and talks (PowerPoint).
+Combine matplotlib plots (written by you or by Claude), microscope images and other pictures, original scientific icons,
+arrows and text, with a), b), c) labels, then export to PNG/TIFF at 600 dpi, vector PDF with the LaTeX lines, or a PowerPoint slide.
 
-## Install and start
+## Download
 
-**Mac:** the app is `Figure Studio.app` in the folder `Extreme SSD/Figure Studio/`. Double-click it.
-- Keep it in the Dock: drag the app onto the Dock.
-- Install it on the Mac later (optional): drag `Figure Studio.app` into the Applications folder. It then works without the SSD.
-- The first time, macOS may say it can't check the app: right-click the app, choose **Open**, then **Open** again.
+Get the latest version for Mac (Apple silicon) or Windows from the
+[Releases page](https://github.com/sabyasachiph/figure-studio/releases/latest).
 
-**Windows:** in `Figure Studio/For Windows/`, copy the zip to the Windows PC, right-click it, choose **Extract All…**, open the extracted folder and
+**Mac:** download `FigureStudio-…-mac-arm64.zip`, double-click it to unzip, and drag `Figure Studio.app` into the Applications folder.
+The app is not signed by a registered Apple developer, so the first time macOS may say it can't check it:
+right-click the app, choose **Open**, then **Open** again.
+
+**Windows:** download `FigureStudio-…-windows.zip`, right-click it, choose **Extract All…**, open the extracted folder and
 double-click **Install Figure Studio** (needs internet once, about 500 MB, no administrator rights). Then start it from the Desktop or Start menu.
 `Uninstall Figure Studio` removes it again. See `READ ME FIRST (Windows).txt` in the zip.
 
@@ -46,8 +50,8 @@ double-click **Install Figure Studio** (needs internet once, about 500 MB, no ad
      Close the file in PowerPoint first.
 8. **Save** (⌘S / Ctrl+S) keeps everything (layout, code, images, shapes) in one `.figstudio` file; double-click it later to continue.
 
-Code panels use your own Python (the main environment on the SSD) when it is there, so your packages work; otherwise the app's
-built-in Python with numpy and matplotlib. Change it in **File > Settings**.
+Code panels use the Python you choose in **File > Settings**, so your own packages work; otherwise the app's
+built-in Python with numpy and matplotlib.
 
 ## Icons, light beams and photons
 
@@ -57,12 +61,6 @@ built-in Python with numpy and matplotlib. Change it in **File > Settings**.
 - Press **⌘D** (Ctrl+D on Windows) to duplicate any selected shape.
 
 All icons are original and free to use in any publication (public domain, CC0). No credit needed.
-
-## Download
-
-Ready-made apps for Mac (Apple silicon) and Windows are on the
-[Releases page](https://github.com/sabyasachiph/figure-studio/releases).
-The Mac app is not signed by a registered Apple developer: the first time, right-click it, choose **Open**, then **Open** again.
 
 ## Licence
 
