@@ -270,3 +270,12 @@ def load_project(path: Path, assets_dir: Path) -> Project:
             )
     except zipfile.BadZipFile as exc:
         raise ValueError("Not a Figure Studio file") from exc
+
+
+def code_render_size(width_mm: float, height_mm: float, crop) -> tuple[float, float]:
+    """Size to draw a cropped Python plot at, so that the kept part exactly fills a width x height slot.
+
+    The plot is drawn larger (fonts and lines keep their real size); the crop then cuts it back to the slot.
+    """
+    left, top, right, bottom = (float(v) for v in crop)
+    return width_mm / (1.0 - left - right), height_mm / (1.0 - top - bottom)
