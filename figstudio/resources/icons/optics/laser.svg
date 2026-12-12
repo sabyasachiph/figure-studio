@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 43">
+  <title>Laser head (side view, emits to the right; main colour = emission colour)</title>
+  <rect x="1" y="35" width="82" height="6" rx="1" fill="#b8bec4" stroke="#8d949b" stroke-width="1"/>
+  <rect x="2" y="5" width="74" height="31" rx="3" fill="#2f3437" stroke="#1f2326" stroke-width="1.2"/>
+  <rect x="4.5" y="7.5" width="69" height="6" rx="2" fill="#5a6166"/>
+  <rect x="2" y="29" width="74" height="7" rx="3" fill="#1f2326" opacity="0.7"/>
+  <rect x="52" y="5" width="7" height="31" fill="#e8382f" class="fill-main stroke-main-dark" stroke="#97241f" stroke-width="0.8"/>
+  <rect x="53.5" y="7" width="2" height="27" fill="white" opacity="0.35"/>
+  <rect x="76" y="13" width="11" height="16" rx="1.5" fill="#b8bec4" stroke="#8d949b" stroke-width="1"/>
+  <rect x="77.5" y="14.5" width="8" height="3" rx="1" fill="#e3e7ea"/>
+  <rect x="87" y="16.5" width="4" height="9" rx="0.8" fill="#8d949b"/>
+  <rect x="91" y="18" width="2.5" height="6" fill="#f2928d" class="fill-main-light stroke-main" stroke="#e8382f" stroke-width="0.6"/>
+</svg>

@@ -1,0 +1,4 @@
+[
+  {"name": "laser", "title": "Laser", "keywords": ["light source", "cw", "pulsed", "excitation"], "main": "#e8382f", "accent": null, "width_mm": 22},
+  {"name": "lens-biconvex", "title": "Biconvex lens", "keywords": ["lens", "convex", "focusing", "converging"], "main": null, "accent": null, "width_mm": 3}
+]

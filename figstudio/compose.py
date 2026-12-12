@@ -13,6 +13,7 @@ from PIL import Image
 from pypdf import PageObject, PdfReader, PdfWriter, Transformation
 from pypdf.generic import ContentStream, RectangleObject
 
+from . import icons
 from .layout import Rect
 from .shapes import Shape
 from .styles import LabelStyle
@@ -159,6 +160,68 @@ def _draw_shape(ax, shape: Shape, z: float) -> None:
                                      arrowstyle="-|>", mutation_scale=6 + 3 * shape.line_width_pt,
                                      color=stroke, linewidth=shape.line_width_pt, linestyle=style,
                                      shrinkA=0, shrinkB=0, zorder=z))
+    elif shape.kind == "beam":
+        from matplotlib.patches import Polygon
+        ax.add_patch(Polygon(icons.beam_polygon(shape), closed=True, facecolor=_beam_fill(shape),
+                             edgecolor=stroke, linewidth=lw, linestyle=style, joinstyle="round", zorder=z))
+    elif shape.kind == "wave":
+        _draw_wave(ax, shape, z)
+    elif shape.kind == "icon":
+        _draw_icon(ax, shape, z)
+
+
+def _beam_fill(shape: Shape):
+    """Beam opacity applies to the fill only; the outline stays solid."""
+    from matplotlib.colors import to_rgba
+    return to_rgba(shape.fill, shape.opacity) if shape.fill else "none"
+
+
+def _draw_wave(ax, shape: Shape, z: float) -> None:
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import FancyArrowPatch
+    if not shape.stroke:
+        return
+    pts = icons.wave_points(shape)
+    xs, ys = zip(*pts[:-1])
+    ax.add_line(Line2D(xs, ys, color=shape.stroke, linewidth=shape.line_width_pt,
+                       linestyle="--" if shape.dash else "-", solid_capstyle="butt", solid_joinstyle="round", zorder=z))
+    # Head: the same filled -|> head as an arrow, on the straight last segment.
+    length = (shape.w ** 2 + shape.h ** 2) ** 0.5
+    if length:
+        head = min(icons.wave_head_mm(shape), length)
+        ux, uy = shape.w / length, shape.h / length
+        tip = (shape.x + shape.w, shape.y + shape.h)
+        ax.add_patch(FancyArrowPatch((tip[0] - ux * head * 1.01, tip[1] - uy * head * 1.01), tip,
+                                     arrowstyle="-|>", mutation_scale=6 + 3 * shape.line_width_pt,
+                                     color=shape.stroke, linewidth=shape.line_width_pt,
+                                     shrinkA=0, shrinkB=0, zorder=z))
+
+
+def _draw_icon(ax, shape: Shape, z: float) -> None:
+    from matplotlib.patches import PathPatch, Polygon
+    from matplotlib.path import Path as MplPath
+    try:
+        parts = icons.page_paths(shape)
+    except KeyError:
+        corners = icons.transform(shape) @ [[0, 100, 100, 0], [0, 0, 100, 100], [1, 1, 1, 1]]
+        ax.add_patch(Polygon(corners[:2].T, closed=True, facecolor="none", edgecolor="#999999",
+                             linewidth=0.8, linestyle="--", zorder=z))
+        return
+    scale = icons.stroke_scale(shape) * PT_PER_MM
+    for prim, pts in parts:
+        path = MplPath(pts, prim.codes)
+        fill = prim.fill is not None and prim.fill_alpha * shape.opacity > 0
+        stroke = prim.stroke is not None and prim.stroke_width > 0 and prim.stroke_alpha * shape.opacity > 0
+        if fill:
+            from matplotlib.colors import to_rgba
+            ax.add_patch(PathPatch(path, facecolor=to_rgba(prim.fill, prim.fill_alpha * shape.opacity),
+                                   edgecolor="none", linewidth=0, zorder=z))
+        if stroke:
+            from matplotlib.colors import to_rgba
+            ax.add_patch(PathPatch(path, facecolor="none",
+                                   edgecolor=to_rgba(prim.stroke, prim.stroke_alpha * shape.opacity),
+                                   linewidth=prim.stroke_width * scale, capstyle=prim.cap, joinstyle=prim.join,
+                                   zorder=z))
 
 
 def _overlay(

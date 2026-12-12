@@ -351,3 +351,83 @@ PanelInspector:
 - Shape page (shown when a shape is selected): kind title; Outline colour (colour button + "None"), Fill colour (colour button + "None"), Line width (pt),
   Dashed; for text boxes: multi-line text, font size, bold, text colour; buttons Bring forward / Send backward / Delete. Colour pickers: QColorDialog
   (skip when FIGSTUDIO_NO_PROMPTS=1).
+
+===================================================================================================
+## v0.3 additions (2026-12-12): scientific icons, light beams, photon arrows
+
+Why: the user (optics / plasmonics / single-molecule PhD) wants BioRender-like schematics of optics setups, microscopes and nanoparticles that are
+scientifically right and need NO licence for any journal. Therefore every icon is drawn new for this project and dedicated to the public domain
+(CC0, see figstudio/resources/icons/LICENSE.txt). No icon may be copied or traced from any other library, website, paper or BioRender.
+
+### Icon files (authoring rules: docs/specs/ICONS.md)
+- `figstudio/resources/icons/<category>/<name>.svg`, categories (folder = category id): `optics`, `microscopy`, `nanoparticles`, `molecules`.
+- `figstudio/resources/icons/<category>/index.json`: list of `{"name": "laser", "title": "Laser", "keywords": ["..."], "main": "#rrggbb" | null,
+  "accent": "#rrggbb" | null, "width_mm": 20}`. Icon id = `"<category>/<name>"`. `main`/`accent` = the icon's default colour for its recolourable
+  parts (null = the icon has no such parts). `width_mm` = default width when inserted.
+- Category titles (display order): optics "Optics", microscopy "Microscopy", nanoparticles "Nanoparticles", molecules "Molecules & surfaces".
+
+### figstudio/icons.py  (no Qt import; numpy + matplotlib.path only)
+```python
+CATEGORIES: dict[str, str]          # id -> title, in display order (above)
+TONES = ("main", "main-light", "main-lighter", "main-dark", "accent", "accent-light", "accent-dark")
+def tone(color: str, name: str) -> str   # "#rrggbb"; main/accent: color itself; *-light: mix 45 % white; *-lighter: 75 % white; *-dark: mix 35 % black
+@dataclass(frozen=True) class IconInfo: id: str; title: str; category: str; keywords: tuple[str, ...]; main: str | None; accent: str | None;
+                                        width_mm: float; aspect: float   # aspect = viewBox height / width
+@dataclass class Prim: vertices: np.ndarray (N, 2) float, viewBox units, y down; codes: np.ndarray (N,) uint8 (matplotlib.path.Path codes:
+                       MOVETO, LINETO, CURVE3, CURVE4, CLOSEPOLY); fill: str | None ("#rrggbb"); fill_alpha: float; stroke: str | None;
+                       stroke_alpha: float; stroke_width: float (viewBox units); cap: "butt"|"round"|"square"; join: "miter"|"round"|"bevel";
+                       evenodd: bool (always False: fill rule is nonzero everywhere; holes = reversed inner outline); fill_tone: str | None; stroke_tone: str | None
+@dataclass class IconGraphic: width: float; height: float; prims: list[Prim]      # viewBox size; prims in painting order
+def parse_svg(text: str) -> IconGraphic      # strict subset (ICONS.md); anything outside it -> ValueError naming the element/attribute
+def library() -> list[IconInfo]              # all icons, category order then index.json order; cached
+def get(icon_id: str) -> IconInfo            # KeyError for unknown ids
+def search(query: str) -> list[IconInfo]     # case-insensitive; every word must match title, name, keywords or category title; "" -> all
+def graphic(icon_id: str, main: str | None = None, accent: str | None = None) -> IconGraphic
+    # parsed (cached) + recoloured: a prim whose fill_tone/stroke_tone starts with "main" gets tone(main, that tone) if main is given,
+    # same for accent; otherwise the colours written in the file stay. Returns a new object (cache not mutated).
+def transform(shape) -> np.ndarray           # 3x3 affine: viewBox -> page mm. Scale viewBox to the shape box (w, h; stretch), mirror
+                                             # horizontally inside the box if shape.flip, then rotate by shape.rotation degrees clockwise
+                                             # (y down) about the box centre.
+def page_paths(shape) -> list[tuple[Prim, np.ndarray]]   # each prim with its vertices mapped to page mm (codes unchanged)
+def stroke_scale(shape) -> float             # mm per viewBox unit for stroke widths = sqrt(|w * h| / (vb_w * vb_h))
+```
+
+### figstudio/shapes.py
+`SHAPE_KINDS = ("rect","ellipse","line","arrow","text","icon","beam","wave")`. New `Shape` fields (all with defaults, old files load unchanged):
+`icon: str = ""` (icon id, kind "icon"), `icon_main: str | None = None`, `icon_accent: str | None = None` (None = icon's own colours),
+`rotation: float = 0.0` (degrees clockwise about the box centre; kind "icon" only), `flip: bool = False` (mirror left-right; "icon" only),
+`opacity: float = 1.0` (0..1; used by "icon" and "beam"), `beam_start_mm: float = 2.0`, `beam_end_mm: float = 2.0` ("beam": full width of the
+beam at (x, y) and at (x+w, y+h); 0 = focused to a point), `wave_amp_mm: float = 0.8`, `wave_len_mm: float = 2.0` ("wave").
+- "icon": (x, y) top-left, w, h size of the un-rotated box. `Shape(kind="icon")` with an empty or unknown icon id -> ValueError in __post_init__
+  only if the id is empty (unknown ids are allowed so a file from a newer version still loads; they draw as a dashed grey box).
+- "beam" and "wave" are line-like: from (x, y) to (x+w, y+h) like "line".
+- "beam": filled quadrilateral (the light cone/beam): corners at start ± beam_start_mm/2 and end ± beam_end_mm/2 perpendicular to the axis;
+  fill = shape.fill (default when created in the GUI: "#e8382f"), alpha = opacity (GUI default 0.45), outline = stroke (GUI default None).
+- "wave" (photon / light arrow): a sine wave along the axis, amplitude wave_amp_mm, wavelength wave_len_mm, starting at phase 0 at (x, y),
+  colour = stroke, width = line_width_pt, ending in the same filled arrow head as "arrow" at (x+w, y+h); the last head-length of the axis is
+  straight (no wiggle inside the head). Sampled at >= 24 points per wavelength. Dashed honoured.
+
+### figstudio/compose.py
+`_draw_shape` draws the three new kinds as vector graphics (matplotlib PathPatch / Polygon / Line2D; no rasterising):
+icons via `icons.page_paths` with stroke width in pt = prim.stroke_width * stroke_scale * PT_PER_MM, alpha = prim alpha * shape.opacity,
+caps/joins as given; Qt must fill with Qt.WindingFill to match. Unknown icon id: dashed grey (#999999) rectangle. Painting order inside an icon = prim order.
+
+### GUI (Codex job; tests/test_gui_v3.py)
+- Tool strip: after Text add **Beam** (B), **Photon** (W, kind "wave"), and an **Icons** button (I) that shows/hides the Icon library panel.
+- Icon library panel (dock on the left or a tab next to the inspector, the agent's choice): search field ("Search icons: laser, objective, nanorod…"),
+  category filter (All + CATEGORIES titles), grid of icon previews (drawn with the same painter as the canvas, 64 px, title as tooltip and below).
+  Click an icon = add it centred in the visible page area at its width_mm (height = width_mm * aspect); drag an icon onto the page = add it at the
+  drop point (centre). After adding, the new shape is selected. A small note at the bottom: "All icons are original and free to use in any
+  publication (public domain, CC0). No credit needed."
+- Canvas: draws icon/beam/wave exactly like the export (shared geometry from figstudio.icons and one helper for beam/wave outline in
+  figstudio/gui/drawing.py that matches compose). Icons: 8 resize handles on the rotated box; corner handles keep proportions, side handles
+  stretch; a rotation handle 6 mm above the top-centre (drag to rotate; Shift = 15° steps). Hit test respects rotation (point inside the rotated box).
+  Beam/Photon: created by press-drag like Line (Shift = 45° steps), 2 end handles p1/p2.
+- `MainWindow.add_icon(icon_id: str, center_mm: tuple[float, float] | None = None) -> str` (None = centre of the page), returns shape id.
+- `PageCanvas.drag_shape_handle(..., handle="rot", x_mm, y_mm)` sets rotation so the handle points at (x_mm, y_mm); corner handles keep aspect.
+- Shape inspector, extra rows by kind:
+  icon: icon title (read-only), Main colour (button + "Original"), Accent colour (only if the icon has an accent; button + "Original"),
+  Rotation (°, -180..180, 0.5 steps), Flip (check box), Opacity (%), "Keep proportions" note is not needed.
+  beam: Colour (fill), Opacity (%), Start width (mm), End width (mm), Outline colour (+ None).
+  wave: Colour (stroke), Line width (pt), Amplitude (mm), Wavelength (mm), Dashed.
+- Copy/paste: ⌘C/⌘V (Ctrl on Windows) duplicates the selected shape offset by +3 mm, ⌘D duplicates; works for all shape kinds.

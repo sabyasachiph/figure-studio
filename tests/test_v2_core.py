@@ -93,7 +93,7 @@ def test_bad_fit_and_crop_rejected(tmp_path):
 
 # ------------------------------------------------------------------ shapes
 def test_shape_roundtrip_and_kinds():
-    assert SHAPE_KINDS == ("rect", "ellipse", "line", "arrow", "text")
+    assert SHAPE_KINDS[:5] == ("rect", "ellipse", "line", "arrow", "text")   # v0.3 appends icon, beam, wave
     s = Shape("arrow", 1, 2, -3, 4, stroke="#FF0000", line_width_pt=2, dash=True)
     assert s.id  # auto id
     assert Shape.from_dict(s.to_dict()) == s

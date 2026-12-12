@@ -1,0 +1,8 @@
+Figure Studio icons
+
+All icons in this folder were drawn new for Figure Studio. They are dedicated to the public domain under
+CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/).
+
+You may copy, change and use them in any figure, thesis, paper, poster, slide or product, commercial or not,
+without asking permission and without giving credit. No icon was copied, traced or adapted from BioRender,
+any other icon library, any manufacturer drawing or any publication.
