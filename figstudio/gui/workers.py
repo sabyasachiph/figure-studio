@@ -119,7 +119,7 @@ def export_figure(path: Path, dpi: int, p: project.Project, rects: dict[str, lay
             if not result.ok:
                 raise ValueError(f"Check the code in panel {number}. {result.error}")
             source = result.pdf_path
-        placements.append(compose.Placement(rects[pid], source, labels[pid], panel.fit, panel.crop))
+        placements.append(compose.Placement(rects[pid], source, labels[pid], panel.fit, panel.crop, panel.scale))
     rc = styles.rcparams(p.font_preset, p.font_size_pt)
     # Stage beside the final file so a failed export leaves the old file intact.
     with TemporaryDirectory(dir=path.parent) as temp, _pdf_lock:

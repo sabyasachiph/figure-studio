@@ -12,6 +12,9 @@ from figstudio.shapes import Shape
 from figstudio.styles import LabelStyle, label_text
 
 
+SCALE_MIN, SCALE_MAX = 0.2, 4.0  # picture size inside its panel: 20 % to 400 %
+
+
 @dataclass
 class Panel:
     """Content and label settings for a single figure panel."""
@@ -23,6 +26,7 @@ class Panel:
     hide_label: bool = False
     fit: str = "contain"                                   # "contain" | "stretch" | "cover" (images)
     crop: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0)  # fractions cut from left, top, right, bottom
+    scale: float = 1.0                                     # size inside the slot: <1 smaller, >1 zoomed in
 
 
 @dataclass
@@ -106,6 +110,7 @@ def save_project(project: Project, path: Path, assets_dir: Path) -> None:
                 "hide_label": bool(panel.hide_label),
                 "fit": panel.fit,
                 "crop": [float(v) for v in panel.crop],
+                "scale": float(panel.scale),
             }
             for pid, panel in project.panels.items()
         },
@@ -218,6 +223,11 @@ def load_project(path: Path, assets_dir: Path) -> Project:
                         crop = crop if len(crop) == 4 else p_def.crop
                     except (TypeError, ValueError):
                         crop = p_def.crop
+                    try:
+                        scale = float(pdata.get("scale", p_def.scale))
+                        scale = scale if SCALE_MIN <= scale <= SCALE_MAX else p_def.scale
+                    except (TypeError, ValueError):
+                        scale = p_def.scale
 
                     code = ""
                     if kind == "code" and _is_plain_name(pid):
@@ -233,6 +243,7 @@ def load_project(path: Path, assets_dir: Path) -> Project:
                         hide_label=hide_label,
                         fit=fit,
                         crop=crop,
+                        scale=scale,
                     )
 
             assets_to_extract: list[tuple[str, str]] = []

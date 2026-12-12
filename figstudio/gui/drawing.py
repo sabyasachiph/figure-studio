@@ -34,8 +34,10 @@ def visible_area(rect: layout.Rect, panel: project.Panel, size: tuple[float, flo
     w, h = size
     if panel.kind == "code":
         # Use the full plot's physical dimensions, independent of PNG pixel rounding.
-        return cropped_rect(QRectF(0, 0, w, h), panel.crop)
-    placement = compose.Placement(rect, Path(panel.image_name), None, panel.fit, panel.crop)
+        r = cropped_rect(QRectF(0, 0, w, h), panel.crop)
+        l, t, rr, b = compose.zoom_box(r.left(), r.top(), r.right(), r.bottom(), panel.scale)
+        return QRectF(l, t, rr - l, b - t)
+    placement = compose.Placement(rect, Path(panel.image_name), None, panel.fit, panel.crop, panel.scale)
     edges = compose._visible_box(0, 0, w, h, placement, y_down=True)
     if placement.path.suffix.lower() != ".pdf":
         edges = tuple(round(v) for v in edges)
@@ -44,7 +46,7 @@ def visible_area(rect: layout.Rect, panel: project.Panel, size: tuple[float, flo
 
 
 def paint_image(p: QPainter, slot: QRectF, pic: QPixmap, area: QRectF,
-                size: tuple[float, float], fill_slot: bool) -> None:
+                size: tuple[float, float], fill_slot: bool, scale: float = 1.0) -> None:
     if area.isEmpty():
         p.setPen(QColor("#B43232"))
         p.drawText(slot, Qt.AlignCenter | Qt.TextWordWrap, "Keep more of this image or change its fit.")
@@ -52,8 +54,18 @@ def paint_image(p: QPainter, slot: QRectF, pic: QPixmap, area: QRectF,
     w, h = size
     sx, sy = pic.width() / w, pic.height() / h
     src = QRectF(area.x() * sx, area.y() * sy, area.width() * sx, area.height() * sy)
-    dest = slot if fill_slot else contained(slot, area.width(), area.height())
-    p.drawPixmap(dest, pic, src)
+    p.drawPixmap(content_rect(slot, area, fill_slot, scale), pic, src)
+
+
+def content_rect(slot: QRectF, area: QRectF, fill_slot: bool, scale: float = 1.0) -> QRectF:
+    """Where a panel's picture is drawn in its slot: fitted, then made smaller for sizes under 100 %."""
+    dest = QRectF(slot) if fill_slot else contained(slot, area.width(), area.height())
+    s = min(float(scale), 1.0)
+    if s < 1:
+        centre = dest.center()
+        dest.setSize(dest.size() * s)
+        dest.moveCenter(centre)
+    return dest
 
 
 def from_drag(kind: str, x: float, y: float, end_x: float, end_y: float, constrain: bool) -> Shape:

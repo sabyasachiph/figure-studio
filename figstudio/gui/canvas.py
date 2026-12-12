@@ -57,6 +57,7 @@ class PageCanvas(QGraphicsView):
         self.tool = "select"
         self.crop_panel: str | None = None
         self._draft = self._drag_shape = self._handle = None
+        self._scaling = None
         self._drawing = False
         self.busy: set[str] = set()
         self._images = {}
@@ -190,6 +191,7 @@ class PageCanvas(QGraphicsView):
     def _clear_drag(self) -> None:
         self._source = self._divider = self._drop = None
         self._draft = self._drag_shape = self._handle = None
+        self._scaling = None
         self._drawing = False
         self._hover = self._gap = None
 
@@ -243,6 +245,19 @@ class PageCanvas(QGraphicsView):
             return
         r = drawing.resized(shape, handle, x_mm, y_mm)
         self.host.update_shape(shape_id, x=r.x(), y=r.y(), w=r.width(), h=r.height())
+
+    def drag_scale_handle(self, handle: str, x_mm: float, y_mm: float) -> None:
+        """Resize the picture about its centre so the dragged handle follows the pointer."""
+        pid, start, rect = self._scaling
+        c = rect.center()
+        hw, hh = max(rect.width() / 2, 1e-6), max(rect.height() / 2, 1e-6)
+        ratios = []
+        if "l" in handle or "r" in handle:
+            ratios.append(abs(x_mm - c.x()) / hw)
+        if "t" in handle or "b" in handle:
+            ratios.append(abs(y_mm - c.y()) / hh)
+        if ratios:
+            self.host.set_panel_scale(pid, start * max(ratios))
 
     @property
     def crop_active(self) -> bool:
@@ -301,15 +316,32 @@ class PageCanvas(QGraphicsView):
             self.reset_interaction()
             self.host.inspector.refresh()
 
+    def scale_target(self) -> str | None:
+        """The selected panel whose picture can be resized by its corner handles, if any."""
+        pid = self.selected
+        if (self.crop_active or self.host.selected_shape or self.tool != "select" or not pid
+                or pid not in self.rects or pid not in self.image_areas or not self.can_crop(pid)):
+            return None
+        return pid
+
+    def content_rect(self, pid: str) -> QRectF:
+        """The panel's picture on the page in mm, clipped to its slot."""
+        panel = self.project.panels[pid]
+        slot = box(self.rects[pid])
+        fill_slot = panel.kind == "code" or panel.fit == "stretch"
+        return drawing.content_rect(slot, self.image_areas[pid], fill_slot, panel.scale).intersected(slot)
+
     def _selection(self) -> tuple[QRectF, bool, float | None]:
         if self.crop_active:
             return self._crop_rect(), False, None
+        if not self.host.selected_shape:
+            return self.content_rect(self.scale_target()), False, None
         s = self.host.shape(self.host.selected_shape)
         rotation = s.rotation if s.kind == "icon" else None
         return QRectF(s.x, s.y, s.w, s.h), s.kind in LINE_KINDS, rotation
 
     def _handle_at(self, pt: QPointF) -> str | None:
-        if not self.crop_active and not self.host.selected_shape:
+        if not self.crop_active and not self.host.selected_shape and not self.scale_target():
             return None
         points = drawing.handles(*self._selection())
         distance = {name: (p - pt).manhattanLength() for name, p in points.items()}
@@ -415,6 +447,10 @@ class PageCanvas(QGraphicsView):
             self._drawing = self._page.contains(self._start)
             return
         self._handle = self._handle_at(self._start)
+        if self._handle and not self.host.selected_shape:
+            pid = self.scale_target()
+            self._scaling = (pid, self.project.panels[pid].scale, self.content_rect(pid))
+            return
         sid = self.host.selected_shape if self._handle else self.shape_at(x, y)
         if sid:
             self._drag_shape = self.host.shape(sid)
@@ -433,6 +469,8 @@ class PageCanvas(QGraphicsView):
         if self.crop_active and self._handle:
             for edge in self._handle:
                 self.drag_crop_edge(edge, x, y)
+        elif self._scaling:
+            self.drag_scale_handle(self._handle, x, y)
         elif self._drawing:
             self._draft = drawing.from_drag(self.tool, *self._start.toTuple(), x, y,
                                             bool(event.modifiers() & Qt.ShiftModifier))
@@ -535,7 +573,7 @@ class PageCanvas(QGraphicsView):
             mask.addRect(transform.mapRect(self._full_image()))
             mask.addRect(transform.mapRect(self._crop_rect()))
             painter.fillPath(mask, QColor(15, 30, 50, 150))
-        if (self.host.selected_shape or self.crop_active) and self.tool == "select":
+        if (self.host.selected_shape or self.crop_active or self.scale_target()) and self.tool == "select":
             self._paint_handles(painter)
         if self._gap:
             r = transform.mapRect(box(self._gap.rect))
@@ -561,7 +599,7 @@ class PageCanvas(QGraphicsView):
                 p.setTransform(drawing.rotation_about(bounds.center(), rotation))
                 p.setPen(QPen(accent, 1.5))
                 p.drawLine(transform.map(points["t"]), transform.map(points["rot"]))
-            elif not self.crop_active:
+            elif self.host.selected_shape and not self.crop_active:
                 # Leave the actual outline visible while its colour or dash changes.
                 s = self.host.shape(self.host.selected_shape)
                 pad = 3 + (s.line_width_pt * transform.m11() / (2 * drawing.PT_PER_MM) if s.stroke else 0)
@@ -587,7 +625,8 @@ class PageCanvas(QGraphicsView):
         if pic and not pic.isNull():
             # Keep the old plot preview filling the slot until the resized render arrives.
             fill_slot = kind == "code" or self.project.panels[pid].fit == "stretch"
-            drawing.paint_image(p, r, pic, self.image_areas[pid], self.source_sizes[pid], fill_slot)
+            drawing.paint_image(p, r, pic, self.image_areas[pid], self.source_sizes[pid], fill_slot,
+                                self.project.panels[pid].scale)
         else:
             inset = r.adjusted(5, 5, -5, -5)
             p.setBrush(QColor("#F8FAFC"))

@@ -32,6 +32,7 @@ class Placement:
     label: str | None
     fit: str = "contain"
     crop: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0)  # fractions cut from left, top, right, bottom
+    scale: float = 1.0  # <1: smaller, centred in the slot; >1: zoomed in from the centre
 
     def validate(self) -> None:
         if self.fit not in FITS:
@@ -39,6 +40,23 @@ class Placement:
         left, top, right, bottom = (float(v) for v in self.crop)
         if min(left, top, right, bottom) < 0 or left + right > 0.95 or top + bottom > 0.95:
             raise ValueError("Crop must keep at least 5 % of the image in each direction.")
+        if not 0.2 <= float(self.scale) <= 4.0:  # also refuses NaN
+            raise ValueError("Panel size must be between 20 % and 400 %.")
+
+
+def zoom_box(left, bottom, right, top, scale: float) -> tuple:
+    """Keep the centred 1/scale part of a box (zoom in); a scale of 1 or less keeps all of it."""
+    if scale <= 1:
+        return left, bottom, right, top
+    cx, cy = (left + right) / 2, (bottom + top) / 2
+    hw, hh = (right - left) / (2 * scale), (top - bottom) / (2 * scale)
+    return cx - hw, cy - hh, cx + hw, cy + hh
+
+
+def shrunk_rect(rect: Rect, scale: float) -> Rect:
+    """The part of a slot a smaller-than-100 % panel is drawn in, centred."""
+    s = min(float(scale), 1.0)
+    return Rect(rect.x + rect.w * (1 - s) / 2, rect.y + rect.h * (1 - s) / 2, rect.w * s, rect.h * s)
 
 
 def _visible_box(left, bottom, right, top, panel: Placement, y_down: bool) -> tuple:
@@ -59,7 +77,7 @@ def _visible_box(left, bottom, right, top, panel: Placement, y_down: bool) -> tu
         else:
             cy, half = (bottom + top) / 2, w / aspect / 2
             bottom, top = cy - half, cy + half
-    return left, bottom, right, top
+    return zoom_box(left, bottom, right, top, float(panel.scale))
 
 
 def _embed_image(rgb: Image.Image) -> PageObject:
@@ -286,7 +304,8 @@ def compose_pdf(
 
     for panel in placements:
         source = _source_page(panel)
-        transform = _placement_transform(source, panel.rect, height_mm, stretch=panel.fit == "stretch")
+        transform = _placement_transform(source, shrunk_rect(panel.rect, panel.scale), height_mm,
+                                         stretch=panel.fit == "stretch")
         page.merge_transformed_page(source, transform)
 
     shapes = list(shapes or [])

@@ -535,6 +535,22 @@ class MainWindow(QMainWindow):
         self._mark()
         self._refresh()
 
+    def set_panel_scale(self, panel_id: str, scale) -> None:
+        """Size of the picture inside its panel (1 = fits; smaller adds white space; bigger zooms in)."""
+        try:
+            value = float(scale)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("Choose a size in percent.") from exc
+        if not isfinite(value):
+            raise ValueError("Choose a size in percent.")
+        value = round(min(max(value, project.SCALE_MIN), project.SCALE_MAX), 2)
+        panel = self.project.panels[panel_id]
+        if panel.scale == value:
+            return
+        panel.scale = value
+        self._mark()
+        self._refresh()
+
     def set_page(self, width_mm=None, height_mm=None, gap_mm=None, preset=None) -> None:
         p = self.project
         width = styles.PAGE_PRESETS.get(preset, p.width_mm) if width_mm is None else width_mm
@@ -583,7 +599,7 @@ class MainWindow(QMainWindow):
         self._invalidate(pid)
         self.inspector.forget(pid)
         panel.kind, panel.code, panel.image_name = kind, "", None
-        panel.fit, panel.crop = "contain", (0, 0, 0, 0)
+        panel.fit, panel.crop, panel.scale = "contain", (0, 0, 0, 0), 1.0
         self._mark()
         self._refresh()
 
@@ -591,7 +607,7 @@ class MainWindow(QMainWindow):
         panel = self.project.panels[panel_id]
         if panel.kind != "code":
             self._invalidate(panel_id)
-            panel.fit, panel.crop = "contain", (0, 0, 0, 0)
+            panel.fit, panel.crop, panel.scale = "contain", (0, 0, 0, 0), 1.0
         panel.kind, panel.code, panel.image_name = "code", code, None
         self._running.pop(panel_id, None)
         self._pending.discard(panel_id)
@@ -620,7 +636,7 @@ class MainWindow(QMainWindow):
         self._invalidate(panel_id)
         self.inspector.forget(panel_id)
         panel.kind, panel.code, panel.image_name = "image", "", target.name
-        panel.crop = (0, 0, 0, 0)
+        panel.crop, panel.scale = (0, 0, 0, 0), 1.0
         self.canvas.source_sizes[panel_id] = size
         self.previews[panel_id] = path
         self._mark()

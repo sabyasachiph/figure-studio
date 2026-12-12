@@ -115,12 +115,12 @@ app = BUNDLE(
     name="Figure Studio.app",
     icon=str(ROOT / "figstudio" / "resources" / "icon.icns"),
     bundle_identifier="local.figurestudio.app",
-    version="0.3.0",
+    version="0.4.0",
     info_plist={
         "CFBundleName": "Figure Studio",
         "CFBundleDisplayName": "Figure Studio",
-        "CFBundleShortVersionString": "0.3.0",
-        "CFBundleVersion": "0.3.0",
+        "CFBundleShortVersionString": "0.4.0",
+        "CFBundleVersion": "0.4.0",
         "NSHighResolutionCapable": True,
         "LSMinimumSystemVersion": "12.0",
         "CFBundleDocumentTypes": [

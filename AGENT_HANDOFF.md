@@ -54,3 +54,8 @@ Quit the app; delete the rows above except user figures (rm -rf the env, config,
   agent (agy could not be run: its --dangerously-skip-permissions mode was blocked by the session's permission classifier). GUI: Codex
   (its sandbox cannot write .git: it leaves a working tree + bundle; merge with git diff/apply). Fill rule is nonzero everywhere (holes =
   reversed inner outline). Repo is public on GitHub (sabyasachiph/figure-studio, MIT); push from the SSD repo works via the Keychain token.
+- 2026-12-12 v0.4 (Claude, no workers): panel size inside its slot (Panel.scale / Placement.scale, 0.2–4.0, saved in project).
+  <1 shrinks the drawn rect (compose.shrunk_rect), >1 zooms by cutting the visible box (compose.zoom_box); labels stay at the slot corner.
+  GUI: corner/edge handles on the selected panel's picture (canvas.scale_target/drag_scale_handle), Size % spin box in the inspector.
+  Scale does not change code render inputs (no re-render). Tests: tests/test_panel_scale.py; 166 pass. Rebuilt; SSD app updated.
+  Earlier the same day the user could not find how to crop/resize: crop handles only shrink, and there was no resize at all.

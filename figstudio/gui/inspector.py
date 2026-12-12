@@ -5,10 +5,10 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QSignalBlocker, QSize, Qt
 from PySide6.QtWidgets import (
     QApplication, QGridLayout, QSizePolicy, QLineEdit,
-    QListWidget, QListWidgetItem, QPlainTextEdit, QPushButton, QToolButton, QVBoxLayout, QWidget,
+    QListWidget, QListWidgetItem, QPlainTextEdit, QPushButton, QSpinBox, QToolButton, QVBoxLayout, QWidget,
 )
 
-from figstudio import compose, layout
+from figstudio import compose, layout, project
 from .code_editor import CodeEditor
 from .controls import button, CheckBox, ComboBox, label, row, rule, template_icon, TOOLS
 from .shape_inspector import ShapeInspector
@@ -89,6 +89,8 @@ class PanelInspector(QWidget):
         image.addLayout(fit_row)
         self.crop, self.reset_crop = self._crop_buttons()
         image.addLayout(row(self.crop, self.reset_crop))
+        self.image_size, size_row = self._size_row()
+        image.addLayout(size_row)
         warning = label("Stretching changes the proportions; some journals do not allow this for micrographs.",
                         "muted")
         warning.setWordWrap(True)
@@ -137,6 +139,29 @@ class PanelInspector(QWidget):
         reset = button("Reset crop", lambda: window.set_panel_crop(window.selected, (0, 0, 0, 0)))
         return crop, reset
 
+    def _size_row(self):
+        """Size of the picture inside its panel, in percent (also set by dragging its corner handles)."""
+        window = self.host
+        size = QSpinBox()
+        size.setAccessibleName("Size inside the panel")
+        size.setToolTip("Make the picture smaller (white space around it) or bigger (zoom in).\n"
+                        "You can also drag its corner handles on the page. Text in it scales too.")
+        size.setRange(round(project.SCALE_MIN * 100), round(project.SCALE_MAX * 100))
+        size.setSingleStep(5)
+        size.setSuffix(" %")
+        size.setKeyboardTracking(False)
+        size.setValue(100)
+        size.valueChanged.connect(lambda v: window.selected and window.set_panel_scale(window.selected, v / 100))
+        reset = button("100 %", lambda: size.setValue(100), "small")
+        line = row(label("Size", "strong"), size, reset, None)
+        return size, line
+
+    @staticmethod
+    def _show_size(box, panel, ready: bool) -> None:
+        with QSignalBlocker(box):
+            box.setValue(round(panel.scale * 100))
+        box.setEnabled(ready)
+
     def _build_code(self) -> None:
         form = QVBoxLayout(self.code)
         form.setContentsMargins(0, 0, 0, 0)
@@ -146,6 +171,8 @@ class PanelInspector(QWidget):
         self.code_crop, self.code_reset_crop = self._crop_buttons()
         form.addLayout(row(self.code_crop, self.code_reset_crop, None,
                            button("Run (⌘↵)", self.run, "primary")))
+        self.code_size, size_row = self._size_row()
+        form.addLayout(size_row)
         form.addWidget(self.editor, 1)
         form.addLayout(row(button("Paste code", self._paste, "small"),
                            button("Open .py file…", self._load_code, "small"),
@@ -311,6 +338,7 @@ class PanelInspector(QWidget):
         if panel.kind == "code":
             self.code_crop.setEnabled(ready)
             self.code_reset_crop.setEnabled(ready and any(panel.crop))
+            self._show_size(self.code_size, panel, ready)
             with QSignalBlocker(self.editor):
                 self.editor.show_code(pid, panel.code)
             self.update_status()
@@ -320,6 +348,7 @@ class PanelInspector(QWidget):
             self.fit.setEnabled(ready)
             self.crop.setEnabled(ready)
             self.reset_crop.setEnabled(ready and any(panel.crop))
+            self._show_size(self.image_size, panel, ready)
             self.filename.setText(panel.image_name or "No image selected")
             pic = w.canvas.picture(pid)
             if pic:

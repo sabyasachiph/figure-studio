@@ -1,4 +1,4 @@
-"""Build the Windows package: dist/FigureStudio-0.3.0-windows.zip (the installer inside
+"""Build the Windows package: dist/FigureStudio-0.4.0-windows.zip (the installer inside
 downloads Python and the libraries on the Windows PC).
 
     python tools/make_windows_zip.py            -> dist/
@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WIN = ROOT / "packaging" / "windows"
 TOP = "Figure Studio"
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 
 
 def _files() -> list[tuple[Path, str]]:

@@ -30,6 +30,9 @@ double-click **Install Figure Studio** (needs internet once, about 500 MB, no ad
    **Python plots can be cropped too**: select the plot panel and click **Crop…** next to **Run**. The plot is redrawn larger behind the
    scenes so the part you keep fills the panel with text and lines at their true size (not blown up). To zoom into a data range instead,
    change the axis limits in the code or ask Claude (e.g. "show only 500–700 nm").
+   **Make a picture or plot smaller or bigger inside its panel**: select the panel and drag one of the small square handles
+   around the picture (towards the middle = smaller, outwards = bigger), or type a **Size** in percent (20–400 %; **100 %** resets).
+   Smaller leaves white space around it; bigger zooms in from the centre. Everything in it scales, text included, and the export matches.
 5. **Rearrange**: drag a panel onto another panel's centre to swap them, or onto an edge to put it on that side. Drag the gaps between panels to resize.
    Labels a), b), c) follow automatically; change their style in **Panel labels**, or per panel type your own label or hide it.
 6. **Shapes and text**: the tool strip above the page has **Box, Ellipse, Line, Arrow, Text**. Pick a tool and drag on the page
